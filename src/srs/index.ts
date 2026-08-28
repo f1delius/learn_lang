@@ -1,4 +1,5 @@
 export { buildQueue } from './buildQueue'
+export { buildCramQueue } from './buildCramQueue'
 export { deriveGrade, speedCaps } from './deriveGrade'
 export type {
   AnswerOutcome,

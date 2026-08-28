@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import {
   computeStats,
-  LEECH_LAPSES,
   type DayCount,
   type MaturityBucket,
   type MaturityCounts,
@@ -83,7 +82,7 @@ export function StatsPage() {
           <Retention weeks={stats.retentionByWeek} />
           <Forecast days={stats.forecast} />
           <Maturity stats={stats} />
-          <Leeches leeches={stats.leeches} />
+          <Leeches leeches={stats.leeches} threshold={stats.leechThreshold} />
         </>
       )}
     </section>
@@ -358,12 +357,18 @@ function Maturity({ stats }: { stats: StatsData }) {
   )
 }
 
-function Leeches({ leeches }: { leeches: StatsData['leeches'] }) {
+function Leeches({
+  leeches,
+  threshold,
+}: {
+  leeches: StatsData['leeches']
+  threshold: number
+}) {
   return (
     <div>
       <SectionHead
         title="Leeches"
-        sub={`Cards with ${LEECH_LAPSES} or more lapses — the ones fighting back.`}
+        sub={`Cards with ${threshold} or more lapses — the ones fighting back. Suspend them in Settings.`}
       />
       {leeches.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--text-dim)]">
@@ -381,7 +386,14 @@ function Leeches({ leeches }: { leeches: StatsData['leeches'] }) {
           <tbody>
             {leeches.map((l) => (
               <tr key={l.cardId} className="border-t border-[var(--border)]">
-                <td className="max-w-[20rem] truncate py-1 pr-3">{l.prompt}</td>
+                <td className="max-w-[20rem] truncate py-1 pr-3">
+                  {l.prompt}
+                  {l.suspended && (
+                    <span className="ml-2 text-xs text-[var(--text-dim)]">
+                      (suspended)
+                    </span>
+                  )}
+                </td>
                 <td className="py-1 pr-3 text-[var(--text-dim)]">{l.deckName}</td>
                 <td className="py-1 text-right tabular-nums">{l.lapses}</td>
               </tr>

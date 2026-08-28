@@ -40,9 +40,9 @@ const cards: Card[] = [
   },
 ]
 
-function renderStudy() {
+function renderStudy(entry = '/study/d1') {
   return render(
-    <MemoryRouter initialEntries={['/study/d1']}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route path="/study/:deckId" element={<Study />} />
       </Routes>
@@ -149,6 +149,23 @@ describe('Study — review loop', () => {
     expect(logs[1]).toMatchObject({ cardId: 'cc1', correct: true, grade: 2 })
     // scheduler row materialised from the log
     expect(await db.scheduler.get('cc1')).toMatchObject({ reps: 1 })
+  })
+
+  it('cram mode logs a cram review and leaves the schedule untouched', async () => {
+    const user = userEvent.setup()
+    renderStudy('/study/d1?cram=1')
+
+    expect(await screen.findByText('Cram')).toBeInTheDocument()
+    await screen.findByText(/PROMPT-(CAT|DOG)/)
+    await user.type(screen.getByLabelText('Your answer'), 'cat{Enter}')
+    await screen.findByText(/Correct|Incorrect/)
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    const logs = await db.reviewLog.toArray()
+    expect(logs).toHaveLength(1)
+    expect(logs[0].source).toBe('cram')
+    // cram never materialises a scheduler row
+    expect(await db.scheduler.count()).toBe(0)
   })
 
   it('shows a not-found message for an unknown deck', async () => {

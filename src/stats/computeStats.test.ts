@@ -45,6 +45,7 @@ function sched(cardId: string, over: Partial<Scheduler> = {}): Scheduler {
     lastReviewTs: NOW,
     medianLatencyMs: 1000,
     mastered: false,
+    suspended: false,
     ...over,
   }
 }

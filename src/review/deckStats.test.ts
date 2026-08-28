@@ -43,6 +43,7 @@ function sched(cardId: string, over: Partial<Scheduler>): Scheduler {
     lastReviewTs: 0,
     medianLatencyMs: 0,
     mastered: false,
+    suspended: false,
     ...over,
   }
 }
@@ -75,6 +76,17 @@ describe('deckStats', () => {
 
     const s = await deckStats('d1', NOW)
     expect(s).toMatchObject({ due: 2, learning: 1, fresh: 3, mastered: 1 })
+  })
+
+  it('counts suspended cards separately and keeps them out of due', async () => {
+    await db.card.bulkAdd([card('due1'), card('susp1')])
+    await db.scheduler.bulkAdd([
+      sched('due1', { due: NOW - 100 }),
+      sched('susp1', { due: NOW - 100, suspended: true }),
+    ])
+
+    const s = await deckStats('d1', NOW)
+    expect(s).toMatchObject({ due: 1, suspended: 1, toStudy: 1 })
   })
 
   it('reports how many cards buildQueue would serve', async () => {

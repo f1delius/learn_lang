@@ -45,19 +45,28 @@ export function Home() {
                   <div className="text-sm text-[var(--text-dim)]">
                     {d.stats.due} due · {d.newAvailable} new ·{' '}
                     {d.stats.learning} learning · {d.stats.mastered} mastered
+                    {d.stats.suspended > 0 && ` · ${d.stats.suspended} suspended`}
                   </div>
                 </div>
-                <Link
-                  to={`/study/${d.id}`}
-                  className={[
-                    'rounded-md border px-3 py-1.5 text-sm',
-                    d.stats.toStudy > 0
-                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
-                      : 'border-[var(--border)] text-[var(--text-dim)]',
-                  ].join(' ')}
-                >
-                  {d.stats.toStudy > 0 ? 'Study' : 'Review'}
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/study/${d.id}?cram=1`}
+                    className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--text-dim)]"
+                  >
+                    Cram
+                  </Link>
+                  <Link
+                    to={`/study/${d.id}`}
+                    className={[
+                      'rounded-md border px-3 py-1.5 text-sm',
+                      d.stats.toStudy > 0
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                        : 'border-[var(--border)] text-[var(--text-dim)]',
+                    ].join(' ')}
+                  >
+                    {d.stats.toStudy > 0 ? 'Study' : 'Review'}
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>

@@ -32,6 +32,8 @@ export async function buildQueue(deckId: string, now: number): Promise<Card[]> {
     const s = byCard.get(c.id)
     if (!s) {
       fresh.push(c)
+    } else if (s.suspended) {
+      continue
     } else if (s.due > now) {
       continue
     } else if (s.mastered) {

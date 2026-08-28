@@ -35,6 +35,7 @@ const NUMERIC_FIELDS: {
     | 'speedSlowMs'
     | 'speedFastMsChoice'
     | 'speedSlowMsChoice'
+    | 'leechThreshold'
   >
   label: string
   step: string
@@ -48,6 +49,7 @@ const NUMERIC_FIELDS: {
   { key: 'speedSlowMs', label: 'Slow-answer cap (ms)', step: '100', min: '0' },
   { key: 'speedFastMsChoice', label: 'Fast-answer cap — choice mode (ms)', step: '100', min: '0' },
   { key: 'speedSlowMsChoice', label: 'Slow-answer cap — choice mode (ms)', step: '100', min: '0' },
+  { key: 'leechThreshold', label: 'Leech threshold (lapses)', step: '1', min: '1' },
 ]
 
 type FormKey = (typeof NUMERIC_FIELDS)[number]['key']
@@ -84,6 +86,7 @@ export function Settings() {
       speedSlowMs: Number(fieldValue('speedSlowMs')),
       speedFastMsChoice: Number(fieldValue('speedFastMsChoice')),
       speedSlowMsChoice: Number(fieldValue('speedSlowMsChoice')),
+      leechThreshold: Number(fieldValue('leechThreshold')),
     }
     if (Object.values(patch).some((n) => !Number.isFinite(n))) return
     const needsRebuild = REBUILD_KEYS.some((k) => patch[k] !== settings[k])
@@ -244,6 +247,8 @@ export function Settings() {
         </div>
       </div>
 
+      <Leeches autoSuspend={settings.autoSuspendLeeches} />
+
       <div>
         <h2 className="font-medium">Backup</h2>
         <p className="mt-1 text-sm text-[var(--text-dim)]">
@@ -309,6 +314,74 @@ export function Settings() {
 
       <DeviceId />
     </section>
+  )
+}
+
+function Leeches({ autoSuspend }: { autoSuspend: boolean }) {
+  const suspended = useLiveQuery(async () => {
+    const rows = await db.scheduler.filter((s) => s.suspended).toArray()
+    const cards = await db.card.bulkGet(rows.map((s) => s.cardId))
+    const deckNames = new Map((await db.deck.toArray()).map((d) => [d.id, d.name]))
+    return rows
+      .map((s, i) => {
+        const card = cards[i]
+        return {
+          cardId: s.cardId,
+          lapses: s.lapses,
+          deckName: card ? (deckNames.get(card.deckId) ?? '—') : '—',
+          prompt: card
+            ? card.promptText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+            : '(card missing)',
+        }
+      })
+      .sort((a, b) => b.lapses - a.lapses)
+  }, [])
+
+  return (
+    <div>
+      <h2 className="font-medium">Leeches</h2>
+      <label className="mt-2 flex items-center gap-2 text-sm text-[var(--text-dim)]">
+        <input
+          type="checkbox"
+          checked={autoSuspend}
+          onChange={(e) =>
+            void db.settings.update('singleton', {
+              autoSuspendLeeches: e.target.checked,
+            })
+          }
+        />
+        Auto-suspend a card when it reaches the leech threshold
+      </label>
+
+      <div className="mt-3">
+        <h3 className="text-sm font-medium">Suspended cards</h3>
+        {!suspended || suspended.length === 0 ? (
+          <p className="mt-1 text-sm text-[var(--text-dim)]">None.</p>
+        ) : (
+          <ul className="mt-2 space-y-1 text-sm">
+            {suspended.map((c) => (
+              <li key={c.cardId} className="flex items-center justify-between gap-4">
+                <span className="min-w-0 truncate">
+                  {c.prompt}{' '}
+                  <span className="text-[var(--text-dim)]">
+                    · {c.deckName} · {c.lapses} lapses
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void db.scheduler.update(c.cardId, { suspended: false })
+                  }
+                  className="shrink-0 rounded-md border border-[var(--border)] px-2 py-1 text-xs"
+                >
+                  Un-suspend
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   )
 }
 

@@ -22,11 +22,12 @@ function mmss(ms: number): string {
 interface Props {
   deckId: string
   deckName: string
+  cram?: boolean
   onRestart: () => void
 }
 
-export function ReviewSession({ deckId, deckName, onRestart }: Props) {
-  const s = useReviewSession(deckId)
+export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Props) {
+  const s = useReviewSession(deckId, cram)
   const [now, setNow] = useState(() => Date.now())
 
   const { phase, card, reveal, overrideGrade } = s
@@ -70,8 +71,9 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
       <section>
         <h1 className="text-2xl font-semibold tracking-tight">{deckName}</h1>
         <p className="mt-2 text-[var(--text-dim)]">
-          Nothing due right now. Come back later, or raise new cards per day in
-          Settings.
+          {cram
+            ? 'This deck has no cards to cram.'
+            : 'Nothing due right now. Come back later, or raise new cards per day in Settings.'}
         </p>
       </section>
     )
@@ -82,6 +84,7 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
       <Summary
         stats={s.stats}
         elapsedMs={now - s.startedAt}
+        cram={cram}
         onRestart={onRestart}
       />
     )
@@ -95,6 +98,11 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
   return (
     <section>
       <div className="flex items-center gap-4 text-sm text-[var(--text-dim)]">
+        {cram && (
+          <span className="rounded bg-[var(--bg-elev)] px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide">
+            Cram
+          </span>
+        )}
         <span>
           {s.position} / {s.total}
         </span>

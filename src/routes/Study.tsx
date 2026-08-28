@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { db } from '../db'
 import { ReviewSession } from '../review/ReviewSession'
 
 export function Study() {
   const { deckId } = useParams()
+  const [searchParams] = useSearchParams()
+  const cram = searchParams.get('cram') === '1'
   const [round, setRound] = useState(0)
   const deck = useLiveQuery(async () => {
     if (!deckId) return null
@@ -31,9 +33,10 @@ export function Study() {
 
   return (
     <ReviewSession
-      key={round}
+      key={`${cram ? 'cram' : 'study'}-${round}`}
       deckId={deck.id}
       deckName={deck.name}
+      cram={cram}
       onRestart={() => setRound((r) => r + 1)}
     />
   )

@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { db, type AnswerMode, type Card, type Grade, type ReviewSource } from '../db'
 import { match } from '../matching'
-import { buildQueue, deriveGrade, recordReview, undoLastReview } from '../srs'
+import {
+  buildCramQueue,
+  buildQueue,
+  deriveGrade,
+  recordReview,
+  undoLastReview,
+} from '../srs'
 import { buildChoices } from './buildChoices'
 import { requeue } from './requeue'
 
@@ -67,8 +73,12 @@ export interface ReviewSessionApi {
  *
  * The session is tied to the component instance — remount (e.g. a changed
  * `key`) to start a fresh one.
+ *
+ * In `cram` mode the queue is every card in the deck (schedule ignored,
+ * shuffled) and each answer is logged with `source: 'cram'`, so `scheduler`
+ * rows never move.
  */
-export function useReviewSession(deckId: string): ReviewSessionApi {
+export function useReviewSession(deckId: string, cram = false): ReviewSessionApi {
   const [phase, setPhase] = useState<Phase>('loading')
   const [queue, setQueue] = useState<Card[]>([])
   const [index, setIndex] = useState(0)
@@ -125,7 +135,9 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
         ).map((c) => c.answerRaw)
         if (cancelled) return
       }
-      const q = await buildQueue(deckId, Date.now())
+      const q = cram
+        ? await buildCramQueue(deckId)
+        : await buildQueue(deckId, Date.now())
       if (cancelled) return
       const now = Date.now()
       shownAtRef.current = now
@@ -137,7 +149,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
     return () => {
       cancelled = true
     }
-  }, [deckId, choicesFor])
+  }, [deckId, cram, choicesFor])
 
   const card = queue[index]
 
@@ -174,8 +186,9 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
     if (phase !== 'reveal' || !card || !reveal || busyRef.current) return
     busyRef.current = true
     const grade = overrideGrade ?? reveal.autoGrade
-    const source: ReviewSource =
-      overrideGrade !== null && overrideGrade !== reveal.autoGrade
+    const source: ReviewSource = cram
+      ? 'cram'
+      : overrideGrade !== null && overrideGrade !== reveal.autoGrade
         ? 'override'
         : 'auto'
     snapshotRef.current = { queue, index, stats }
@@ -210,7 +223,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       setPhase(nextIndex >= nextQueue.length ? 'done' : 'prompt')
       busyRef.current = false
     })()
-  }, [phase, card, reveal, overrideGrade, queue, index, stats, choicesFor])
+  }, [phase, card, reveal, overrideGrade, queue, index, stats, cram, choicesFor])
 
   const undo = useCallback(() => {
     const snap = snapshotRef.current

@@ -21,7 +21,7 @@ it is doing, then work only within that phase's scope.
 | B2 | Media (images) from `.apkg` | ✅ done |
 | B3 | Multiple-choice answer mode | ✅ done |
 | B4 | Stats screen | ✅ done |
-| B5 | Leech detection + cram mode | ⬜ not started |
+| B5 | Leech detection + cram mode | ✅ done |
 | B6 | CSV / TSV import | ⬜ not started |
 | C1 | Sync protocol + merge logic | ⬜ not started |
 | C2 | WebRTC transport via `trystero` + QR pairing | ⬜ not started |

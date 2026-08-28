@@ -8,12 +8,14 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
  */
 
 // Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
-// choice speed caps. Stored on `meta` and in backups.
-export const SCHEMA_VERSION = 3
+// choice speed caps, to 4 in B5 for leech suspension + cram. Stored on `meta`
+// and in backups.
+export const SCHEMA_VERSION = 4
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
-export type ReviewSource = 'auto' | 'override'
+/** `'cram'` reviews are logged for stats but skipped when folding the schedule (B5). */
+export type ReviewSource = 'auto' | 'override' | 'cram'
 export type ThemePref = 'system' | 'light' | 'dark'
 /** How the learner answers a card in review — free text or pick-from-four (B3). */
 export type AnswerMode = 'type' | 'choice'
@@ -82,6 +84,8 @@ export interface Scheduler {
   lastReviewTs: number
   medianLatencyMs: number
   mastered: boolean
+  /** Excluded from `buildQueue`. Set by hand or auto on becoming a leech (B5). */
+  suspended: boolean
 }
 // Note: no deckId on `scheduler` (per plan). buildQueue joins via `card`.
 
@@ -96,6 +100,10 @@ export interface Settings {
    * typing, so these are tighter than `speedFastMs` / `speedSlowMs` (B3). */
   speedFastMsChoice: number
   speedSlowMsChoice: number
+  /** A card is a leech once its `lapses` reach this many (B5). */
+  leechThreshold: number
+  /** When true, a card is auto-suspended the moment it becomes a leech (B5). */
+  autoSuspendLeeches: boolean
   theme: ThemePref
   lastBackupAt: number | null
 }
@@ -141,6 +149,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   speedSlowMs: 9000,
   speedFastMsChoice: 1200,
   speedSlowMsChoice: 5000,
+  leechThreshold: 4,
+  autoSuspendLeeches: false,
   theme: 'system',
   lastBackupAt: null,
 }
@@ -175,6 +185,24 @@ export function defineSchema(db: Dexie): void {
         .toCollection()
         .modify((d: Deck) => {
           d.answerMode ??= 'type'
+        })
+    })
+  // B5: no store/index change — backfill leech columns.
+  db.version(4)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Settings) => {
+          s.leechThreshold ??= DEFAULT_SETTINGS.leechThreshold
+          s.autoSuspendLeeches ??= DEFAULT_SETTINGS.autoSuspendLeeches
+        })
+      await tx
+        .table('scheduler')
+        .toCollection()
+        .modify((s: Scheduler) => {
+          s.suspended ??= false
         })
     })
 }

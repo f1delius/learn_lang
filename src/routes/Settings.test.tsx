@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { db, DEFAULT_SETTINGS, type Deck } from '../db'
+import { db, DEFAULT_SETTINGS, type Card, type Deck, type Scheduler } from '../db'
 import { Settings } from './Settings'
 
 const deckRow: Deck = {
@@ -19,12 +19,42 @@ const deckRow: Deck = {
 }
 
 beforeEach(async () => {
-  await db.transaction('rw', [db.deck, db.settings], async () => {
-    await db.deck.clear()
-    await db.settings.put({ id: 'singleton', ...DEFAULT_SETTINGS })
-    await db.deck.add(deckRow)
-  })
+  await db.transaction(
+    'rw',
+    [db.deck, db.settings, db.card, db.scheduler],
+    async () => {
+      await db.deck.clear()
+      await db.card.clear()
+      await db.scheduler.clear()
+      await db.settings.put({ id: 'singleton', ...DEFAULT_SETTINGS })
+      await db.deck.add(deckRow)
+    },
+  )
 })
+
+const suspendedCard: Card = {
+  id: 'c1',
+  noteId: 'n1',
+  deckId: 'd1',
+  direction: 'fwd',
+  promptText: 'perro',
+  answerRaw: 'dog',
+  acceptedAnswers: ['dog'],
+}
+
+const suspendedSched: Scheduler = {
+  cardId: 'c1',
+  due: 0,
+  stability: 1,
+  difficulty: 5,
+  state: 2,
+  reps: 5,
+  lapses: 6,
+  lastReviewTs: 0,
+  medianLatencyMs: 0,
+  mastered: false,
+  suspended: true,
+}
 
 describe('Settings', () => {
   it('persists a theme change', async () => {
@@ -49,6 +79,34 @@ describe('Settings', () => {
 
     await waitFor(async () => {
       expect((await db.deck.get('d1'))?.newPerDay).toBe(5)
+    })
+  })
+
+  it('lists a suspended card and un-suspends it', async () => {
+    await db.card.add(suspendedCard)
+    await db.scheduler.add(suspendedSched)
+    const user = userEvent.setup()
+    render(<Settings />)
+
+    expect(await screen.findByText(/perro/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Un-suspend' }))
+
+    await waitFor(async () => {
+      expect((await db.scheduler.get('c1'))?.suspended).toBe(false)
+    })
+  })
+
+  it('toggles auto-suspend', async () => {
+    const user = userEvent.setup()
+    render(<Settings />)
+
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: /Auto-suspend a card/,
+      }),
+    )
+    await waitFor(async () => {
+      expect((await db.settings.get('singleton'))?.autoSuspendLeeches).toBe(true)
     })
   })
 

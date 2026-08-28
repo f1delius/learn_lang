@@ -60,7 +60,12 @@ const reviewLogSchema = z.object({
   fuzzy: z.boolean(),
   latencyMs: z.number(),
   grade,
-  source: z.union([z.literal('auto'), z.literal('override')]),
+  source: z.union([
+    z.literal('auto'),
+    z.literal('override'),
+    // Added in B5; older backups never have it.
+    z.literal('cram'),
+  ]),
 })
 
 const schedulerSchema = z.object({
@@ -74,6 +79,8 @@ const schedulerSchema = z.object({
   lastReviewTs: z.number(),
   medianLatencyMs: z.number(),
   mastered: z.boolean(),
+  // Added in B5; older backups omit it.
+  suspended: z.boolean().default(false),
 })
 
 const settingsSchema = z.object({
@@ -86,6 +93,9 @@ const settingsSchema = z.object({
   // Added in B3; older backups omit them.
   speedFastMsChoice: z.number().default(DEFAULT_SETTINGS.speedFastMsChoice),
   speedSlowMsChoice: z.number().default(DEFAULT_SETTINGS.speedSlowMsChoice),
+  // Added in B5; older backups omit them.
+  leechThreshold: z.number().default(DEFAULT_SETTINGS.leechThreshold),
+  autoSuspendLeeches: z.boolean().default(DEFAULT_SETTINGS.autoSuspendLeeches),
   theme: z.union([z.literal('system'), z.literal('light'), z.literal('dark')]),
   lastBackupAt: z.number().nullable(),
 })

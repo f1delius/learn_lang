@@ -46,6 +46,7 @@ async function addSched(cardId: string, over: Partial<Scheduler>): Promise<void>
     lastReviewTs: 0,
     medianLatencyMs: 0,
     mastered: false,
+    suspended: false,
     ...over,
   })
 }
@@ -93,6 +94,16 @@ describe('buildQueue', () => {
     await addSched('c', { state: State.Review, due: NOW - 3000 })
 
     expect(ids(await buildQueue('d1', NOW))).toEqual(['b', 'c', 'a'])
+  })
+
+  it('excludes suspended cards even when due', async () => {
+    await addDeck()
+    await addCard('active', 'n1')
+    await addCard('parked', 'n2')
+    await addSched('active', { due: NOW - 1 })
+    await addSched('parked', { due: NOW - 1, suspended: true })
+
+    expect(ids(await buildQueue('d1', NOW))).toEqual(['active'])
   })
 
   it('excludes review cards that are not due yet', async () => {

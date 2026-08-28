@@ -43,9 +43,13 @@ async function loadSettings(): Promise<Settings> {
  */
 export async function rebuildCard(cardId: string): Promise<void> {
   const rows = await db.reviewLog.where('cardId').equals(cardId).toArray()
-  const events = [...new Map(rows.map((r) => [r.id, r])).values()].sort(
-    canonicalOrder,
-  )
+  const events = [...new Map(rows.map((r) => [r.id, r])).values()]
+    // `cram` reviews are recorded for stats only — they never move the schedule.
+    .filter((r) => r.source !== 'cram')
+    .sort(canonicalOrder)
+
+  // Suspension is sticky user state, not derived from the log — carry it across.
+  const suspended = (await db.scheduler.get(cardId))?.suspended ?? false
 
   if (events.length === 0) {
     await db.scheduler.delete(cardId)
@@ -70,6 +74,7 @@ export async function rebuildCard(cardId: string): Promise<void> {
     lastReviewTs: card.last_review?.getTime() ?? events[events.length - 1].ts,
     medianLatencyMs: median(events.map((e) => e.latencyMs)),
     mastered: card.stability >= settings.masteryStabilityDays,
+    suspended,
   })
 }
 

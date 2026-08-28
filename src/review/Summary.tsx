@@ -20,10 +20,11 @@ function mmss(ms: number): string {
 interface Props {
   stats: SessionStats
   elapsedMs: number
+  cram?: boolean
   onRestart: () => void
 }
 
-export function Summary({ stats, elapsedMs, onRestart }: Props) {
+export function Summary({ stats, elapsedMs, cram = false, onRestart }: Props) {
   const streak = useLiveQuery(
     async () =>
       currentStreak(
@@ -42,7 +43,14 @@ export function Summary({ stats, elapsedMs, onRestart }: Props) {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold tracking-tight">Session complete</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">
+        {cram ? 'Cram complete' : 'Session complete'}
+      </h1>
+      {cram && stats.reviewed > 0 && (
+        <p className="mt-1 text-sm text-[var(--text-dim)]">
+          Cram answers don&apos;t change your schedule.
+        </p>
+      )}
 
       {stats.reviewed === 0 ? (
         <p className="mt-2 text-[var(--text-dim)]">No cards reviewed.</p>

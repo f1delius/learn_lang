@@ -53,6 +53,7 @@ describe('rebuildCard', () => {
       lastReviewTs: 0,
       medianLatencyMs: 0,
       mastered: false,
+      suspended: false,
     })
 
     await rebuildCard('c1')
@@ -130,6 +131,33 @@ describe('rebuildCard', () => {
     ])
     expect(goodAgain.due).toBeLessThan(goodGood.due)
     expect(goodAgain.stability).toBeLessThan(goodGood.stability)
+  })
+
+  it('ignores `cram` events when folding the schedule', async () => {
+    const withCram = await replay([
+      ev({ id: 'r1', ts: 0, grade: 3 }),
+      ev({ id: 'c1e', ts: DAY, grade: 1, source: 'cram' }),
+      ev({ id: 'c2e', ts: 2 * DAY, grade: 1, source: 'cram' }),
+    ])
+    const withoutCram = await replay([ev({ id: 'r1', ts: 0, grade: 3 })])
+
+    expect(withCram.due).toBe(withoutCram.due)
+    expect(withCram.stability).toBe(withoutCram.stability)
+    expect(withCram.reps).toBe(1)
+  })
+
+  it('leaves a card new when only cram events exist', async () => {
+    await db.reviewLog.bulkPut([ev({ id: 'only-cram', ts: 0, source: 'cram' })])
+    await rebuildCard('c1')
+    expect(await db.scheduler.get('c1')).toBeUndefined()
+  })
+
+  it('preserves `suspended` across a refold', async () => {
+    await replay([ev({ id: 'r1', ts: 0, grade: 1 })])
+    await db.scheduler.update('c1', { suspended: true })
+
+    await rebuildCard('c1')
+    expect((await db.scheduler.get('c1'))?.suspended).toBe(true)
   })
 
   it('flips `mastered` exactly when stability crosses the threshold', async () => {

@@ -1,9 +1,9 @@
 import { State } from 'ts-fsrs'
-import { db, type ReviewLog, type Scheduler } from '../db'
+import { db, DEFAULT_SETTINGS, type ReviewLog, type Scheduler } from '../db'
 import { stripHtml } from '../matching/normalize'
 import { currentStreak } from '../review/streak'
 
-/** Cards with at least this many lapses show up in the leech list. */
+/** Default leech threshold — the user can change it in Settings (`leechThreshold`). */
 export const LEECH_LAPSES = 4
 /** A review card counts as "mature" once its stability reaches this many days. */
 export const MATURE_STABILITY_DAYS = 21
@@ -50,6 +50,7 @@ export interface Leech {
   prompt: string
   lapses: number
   due: number
+  suspended: boolean
 }
 
 export interface StatsData {
@@ -65,6 +66,8 @@ export interface StatsData {
   forecast: DayCount[]
   maturityByDeck: DeckMaturity[]
   maturityOverall: MaturityCounts
+  /** lapse count at which a card is listed as a leech */
+  leechThreshold: number
   leeches: Leech[]
 }
 
@@ -186,12 +189,14 @@ function forecast(schedulers: Scheduler[], now: number): DayCount[] {
 
 /** All stats for the dashboard, derived purely from `reviewLog` + `scheduler`. */
 export async function computeStats(now: number = Date.now()): Promise<StatsData> {
-  const [reviews, schedulers, cards, decks] = await Promise.all([
+  const [reviews, schedulers, cards, decks, settings] = await Promise.all([
     db.reviewLog.toArray(),
     db.scheduler.toArray(),
     db.card.toArray(),
     db.deck.toArray(),
+    db.settings.get('singleton'),
   ])
+  const leechThreshold = settings?.leechThreshold ?? DEFAULT_SETTINGS.leechThreshold
 
   const schedByCard = new Map(schedulers.map((s) => [s.cardId, s]))
   const cardById = new Map(cards.map((c) => [c.id, c]))
@@ -216,7 +221,7 @@ export async function computeStats(now: number = Date.now()): Promise<StatsData>
     .sort((a, b) => a.deckName.localeCompare(b.deckName))
 
   const leeches: Leech[] = schedulers
-    .filter((s) => s.lapses >= LEECH_LAPSES)
+    .filter((s) => s.lapses >= leechThreshold)
     .map((s) => {
       const card = cardById.get(s.cardId)
       const deckId = card?.deckId ?? ''
@@ -229,6 +234,7 @@ export async function computeStats(now: number = Date.now()): Promise<StatsData>
           : '(card missing)',
         lapses: s.lapses,
         due: s.due,
+        suspended: s.suspended,
       }
     })
     .sort((a, b) => b.lapses - a.lapses || a.prompt.localeCompare(b.prompt))
@@ -245,6 +251,7 @@ export async function computeStats(now: number = Date.now()): Promise<StatsData>
     forecast: forecast(schedulers, now),
     maturityByDeck,
     maturityOverall,
+    leechThreshold,
     leeches,
   }
 }

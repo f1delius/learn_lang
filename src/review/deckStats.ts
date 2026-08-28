@@ -11,6 +11,8 @@ export interface DeckStats {
   fresh: number
   /** cards retired by stability */
   mastered: number
+  /** cards parked out of the queue (leech / manual suspend) */
+  suspended: number
   /** how many cards `buildQueue` would actually serve right now */
   toStudy: number
 }
@@ -24,9 +26,12 @@ export async function deckStats(deckId: string, now: number): Promise<DeckStats>
   let learning = 0
   let fresh = 0
   let mastered = 0
+  let suspended = 0
   for (const s of schedulers) {
     if (!s) {
       fresh++
+    } else if (s.suspended) {
+      suspended++
     } else if (s.mastered) {
       mastered++
     } else if (s.due > now) {
@@ -39,5 +44,5 @@ export async function deckStats(deckId: string, now: number): Promise<DeckStats>
   }
 
   const toStudy = (await buildQueue(deckId, now)).length
-  return { due, learning, fresh, mastered, toStudy }
+  return { due, learning, fresh, mastered, suspended, toStudy }
 }

@@ -1,6 +1,6 @@
 import Dexie from 'dexie'
 import { nanoid } from 'nanoid'
-import { db, type Grade, type ReviewSource } from '../db'
+import { db, DEFAULT_SETTINGS, type Grade, type ReviewSource } from '../db'
 import { rebuildCard } from './rebuildCard'
 
 export interface RecordReviewInput {
@@ -52,4 +52,20 @@ export async function recordReview(input: RecordReviewInput): Promise<void> {
   })
 
   await rebuildCard(input.cardId)
+  await maybeAutoSuspend(input)
+}
+
+/**
+ * Suspend a card when a failed (grade 1) real review takes its `lapses` to the
+ * leech threshold, if `autoSuspendLeeches` is on. Guarding on the failing grade
+ * means a manually un-suspended leech stays active until it lapses again.
+ */
+async function maybeAutoSuspend(input: RecordReviewInput): Promise<void> {
+  if (input.source === 'cram' || input.grade !== 1) return
+  const settings = (await db.settings.get('singleton')) ?? DEFAULT_SETTINGS
+  if (!settings.autoSuspendLeeches) return
+  const s = await db.scheduler.get(input.cardId)
+  if (s && !s.suspended && s.lapses >= settings.leechThreshold) {
+    await db.scheduler.update(input.cardId, { suspended: true })
+  }
 }

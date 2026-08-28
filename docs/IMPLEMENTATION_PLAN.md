@@ -11,7 +11,7 @@ it is doing, then work only within that phase's scope.
 | Phase | Name | Status |
 |---|---|---|
 | A1 | Scaffold + data layer + deploy | ✅ done |
-| A2 | Anki `.apkg` parser (legacy schema) | ⬜ not started |
+| A2 | Anki `.apkg` parser (legacy schema) | ✅ done |
 | A3 | Import flow + field mapping + persistence | ⬜ not started |
 | A4 | Answer-matching library | ⬜ not started |
 | A5 | SRS core | ⬜ not started |

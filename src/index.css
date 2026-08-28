@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+
+/* Theme tokens. `theme` setting is 'system' | 'light' | 'dark'.
+   'system' leaves no data-theme attribute and falls back to prefers-color-scheme.
+   'light'/'dark' stamp <html data-theme="..."> which wins in both directions. */
+:root {
+  --bg: #ffffff;
+  --bg-elev: #f6f6f7;
+  --text: #1b1b1f;
+  --text-dim: #5c5c66;
+  --border: #e2e2e5;
+  --accent: #6d28d9;
+  --accent-contrast: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #15161a;
+    --bg-elev: #1e1f25;
+    --text: #ececf1;
+    --text-dim: #9a9aa5;
+    --border: #2e2f37;
+    --accent: #a78bfa;
+    --accent-contrast: #15161a;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #15161a;
+  --bg-elev: #1e1f25;
+  --text: #ececf1;
+  --text-dim: #9a9aa5;
+  --border: #2e2f37;
+  --accent: #a78bfa;
+  --accent-contrast: #15161a;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
+}

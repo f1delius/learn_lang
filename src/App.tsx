@@ -1,0 +1,22 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Layout } from './ui/Layout'
+import { Home } from './routes/Home'
+import { Import } from './routes/Import'
+import { Study } from './routes/Study'
+import { Settings } from './routes/Settings'
+
+export default function App() {
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="import" element={<Import />} />
+          <Route path="study/:deckId" element={<Study />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  )
+}

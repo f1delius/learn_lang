@@ -1,0 +1,137 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+/**
+ * Data model — see docs/IMPLEMENTATION_PLAN.md "Shared context 2 — Architecture".
+ * Every store is declared here from Phase A1, even the ones later phases fill in.
+ * `reviewLog` is the append-only source of truth; `scheduler` is a materialized
+ * view folded from it.
+ */
+
+export const SCHEMA_VERSION = 1
+
+export type Direction = 'fwd' | 'rev'
+export type Grade = 1 | 2 | 3 | 4
+export type ReviewSource = 'auto' | 'override'
+export type ThemePref = 'system' | 'light' | 'dark'
+
+export interface DeckMapping {
+  promptFields: number[]
+  answerFields: number[]
+  reverse: boolean
+}
+
+export interface Deck {
+  id: string
+  name: string
+  sourceHash: string
+  noteTypeName: string
+  fieldNames: string[]
+  mapping: DeckMapping | null
+  newPerDay: number
+  createdAt: number
+  updatedAt: number
+  deviceId: string
+}
+
+export interface Note {
+  id: string
+  deckId: string
+  ankiGuid: string
+  fields: string[]
+  tags: string[]
+}
+
+export interface Card {
+  id: string
+  noteId: string
+  deckId: string
+  direction: Direction
+  promptText: string
+  answerRaw: string
+  acceptedAnswers: string[]
+}
+
+export interface ReviewLog {
+  id: string
+  cardId: string
+  deckId: string
+  ts: number
+  deviceId: string
+  seq: number
+  answerText: string
+  correct: boolean
+  fuzzy: boolean
+  latencyMs: number
+  grade: Grade
+  source: ReviewSource
+}
+
+export interface Scheduler {
+  cardId: string
+  due: number
+  stability: number
+  difficulty: number
+  state: number
+  reps: number
+  lapses: number
+  lastReviewTs: number
+  medianLatencyMs: number
+  mastered: boolean
+}
+// Note: no deckId on `scheduler` (per plan). buildQueue joins via `card`.
+
+export interface Settings {
+  id: 'singleton'
+  targetRetention: number
+  maximumInterval: number
+  masteryStabilityDays: number
+  speedFastMs: number
+  speedSlowMs: number
+  theme: ThemePref
+  lastBackupAt: number | null
+}
+
+export interface SyncState {
+  peerId: string
+  lastSeqSeen: number
+}
+
+export interface Meta {
+  id: 'singleton'
+  deviceId: string
+  schemaVersion: number
+}
+
+export type LearnLangDB = Dexie & {
+  deck: EntityTable<Deck, 'id'>
+  note: EntityTable<Note, 'id'>
+  card: EntityTable<Card, 'id'>
+  reviewLog: EntityTable<ReviewLog, 'id'>
+  scheduler: EntityTable<Scheduler, 'cardId'>
+  settings: EntityTable<Settings, 'id'>
+  syncState: EntityTable<SyncState, 'peerId'>
+  meta: EntityTable<Meta, 'id'>
+}
+
+export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
+  targetRetention: 0.9,
+  maximumInterval: 365,
+  masteryStabilityDays: 180,
+  speedFastMs: 2500,
+  speedSlowMs: 9000,
+  theme: 'system',
+  lastBackupAt: null,
+}
+
+export function defineSchema(db: Dexie): void {
+  db.version(SCHEMA_VERSION).stores({
+    deck: 'id, sourceHash, updatedAt',
+    note: 'id, deckId, ankiGuid',
+    card: 'id, noteId, deckId',
+    reviewLog: 'id, cardId, deckId, ts, [deviceId+seq]',
+    scheduler: 'cardId, due, mastered',
+    settings: 'id',
+    syncState: 'peerId',
+    meta: 'id',
+  })
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Grade } from '../db'
 import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
+import { ChoiceForm } from './ChoiceForm'
 import { Summary } from './Summary'
 import { useReviewSession } from './useReviewSession'
 
@@ -122,14 +123,24 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
         />
       )}
 
-      {phase === 'prompt' && (
-        <AnswerForm
-          key={s.position}
-          canUndo={s.canUndo}
-          onSubmit={s.submit}
-          onUndo={s.undo}
-        />
-      )}
+      {phase === 'prompt' &&
+        (s.answerMode === 'choice' && s.choices ? (
+          <ChoiceForm
+            key={s.position}
+            choices={s.choices}
+            deckId={deckId}
+            canUndo={s.canUndo}
+            onSubmit={s.submit}
+            onUndo={s.undo}
+          />
+        ) : (
+          <AnswerForm
+            key={s.position}
+            canUndo={s.canUndo}
+            onSubmit={s.submit}
+            onUndo={s.undo}
+          />
+        ))}
 
       {phase === 'reveal' && reveal && card && (
         <div className="mt-8">
@@ -148,8 +159,18 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
           </p>
 
           <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-[var(--text-dim)]">You typed</dt>
-            <dd>{reveal.answerText || <em>(nothing)</em>}</dd>
+            <dt className="text-[var(--text-dim)]">
+              {s.answerMode === 'choice' ? 'You picked' : 'You typed'}
+            </dt>
+            <dd>
+              {!reveal.answerText ? (
+                <em>(nothing)</em>
+              ) : s.answerMode === 'choice' ? (
+                <CardHtml html={reveal.answerText} deckId={deckId} />
+              ) : (
+                reveal.answerText
+              )}
+            </dd>
             <dt className="text-[var(--text-dim)]">Answer</dt>
             <dd>
               <CardHtml html={card.answerRaw} deckId={deckId} />

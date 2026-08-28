@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { db, type Card, type Grade, type ReviewSource } from '../db'
+import { db, type AnswerMode, type Card, type Grade, type ReviewSource } from '../db'
 import { match } from '../matching'
 import { buildQueue, deriveGrade, recordReview, undoLastReview } from '../srs'
+import { buildChoices } from './buildChoices'
 import { requeue } from './requeue'
 
 export type Phase = 'loading' | 'empty' | 'prompt' | 'reveal' | 'done'
@@ -37,6 +38,10 @@ interface Snapshot {
 export interface ReviewSessionApi {
   phase: Phase
   card: Card | undefined
+  /** how the current card is answered; `'choice'` decks show {@link choices} */
+  answerMode: AnswerMode
+  /** the four options for the current card in choice mode, else null */
+  choices: string[] | null
   reveal: Reveal | null
   overrideGrade: Grade | null
   stats: SessionStats
@@ -72,22 +77,53 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
   const [stats, setStats] = useState<SessionStats>(ZERO_STATS)
   const [canUndo, setCanUndo] = useState(false)
   const [startedAt, setStartedAt] = useState(0)
+  const [answerMode, setAnswerMode] = useState<AnswerMode>('type')
+  const [choices, setChoices] = useState<string[] | null>(null)
 
   const shownAtRef = useRef(0)
   const speedRef = useRef({ speedFastMs: 2500, speedSlowMs: 9000 })
+  const modeRef = useRef<AnswerMode>('type')
+  const answerPoolRef = useRef<string[]>([])
   const snapshotRef = useRef<Snapshot | null>(null)
   const busyRef = useRef(false)
+
+  /** Fresh shuffled options for `c`, or null outside choice mode. */
+  const choicesFor = useCallback(
+    (c: Card | undefined): string[] | null =>
+      modeRef.current === 'choice' && c
+        ? buildChoices(c.answerRaw, answerPoolRef.current)
+        : null,
+    [],
+  )
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const settings = await db.settings.get('singleton')
+      const [settings, deck] = await Promise.all([
+        db.settings.get('singleton'),
+        db.deck.get(deckId),
+      ])
       if (cancelled) return
+      const mode: AnswerMode = deck?.answerMode ?? 'type'
+      modeRef.current = mode
+      setAnswerMode(mode)
       if (settings) {
-        speedRef.current = {
-          speedFastMs: settings.speedFastMs,
-          speedSlowMs: settings.speedSlowMs,
-        }
+        speedRef.current =
+          mode === 'choice'
+            ? {
+                speedFastMs: settings.speedFastMsChoice,
+                speedSlowMs: settings.speedSlowMsChoice,
+              }
+            : {
+                speedFastMs: settings.speedFastMs,
+                speedSlowMs: settings.speedSlowMs,
+              }
+      }
+      if (mode === 'choice') {
+        answerPoolRef.current = (
+          await db.card.where('deckId').equals(deckId).toArray()
+        ).map((c) => c.answerRaw)
+        if (cancelled) return
       }
       const q = await buildQueue(deckId, Date.now())
       if (cancelled) return
@@ -95,12 +131,13 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       shownAtRef.current = now
       setStartedAt(now)
       setQueue(q)
+      setChoices(choicesFor(q[0]))
       setPhase(q.length === 0 ? 'empty' : 'prompt')
     })()
     return () => {
       cancelled = true
     }
-  }, [deckId])
+  }, [deckId, choicesFor])
 
   const card = queue[index]
 
@@ -165,6 +202,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       setStats(nextStats)
       setQueue(nextQueue)
       setIndex(nextIndex)
+      setChoices(choicesFor(nextQueue[nextIndex]))
       setReveal(null)
       setOverrideGrade(null)
       setCanUndo(true)
@@ -172,7 +210,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       setPhase(nextIndex >= nextQueue.length ? 'done' : 'prompt')
       busyRef.current = false
     })()
-  }, [phase, card, reveal, overrideGrade, queue, index, stats])
+  }, [phase, card, reveal, overrideGrade, queue, index, stats, choicesFor])
 
   const undo = useCallback(() => {
     const snap = snapshotRef.current
@@ -183,6 +221,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       setQueue(snap.queue)
       setIndex(snap.index)
       setStats(snap.stats)
+      setChoices(choicesFor(snap.queue[snap.index]))
       setReveal(null)
       setOverrideGrade(null)
       setCanUndo(false)
@@ -191,7 +230,7 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
       setPhase('prompt')
       busyRef.current = false
     })()
-  }, [canUndo])
+  }, [canUndo, choicesFor])
 
   const end = useCallback(() => {
     setPhase((p) => (p === 'loading' ? p : 'done'))
@@ -200,6 +239,8 @@ export function useReviewSession(deckId: string): ReviewSessionApi {
   return {
     phase,
     card,
+    answerMode,
+    choices,
     reveal,
     overrideGrade,
     stats,

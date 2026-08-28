@@ -25,7 +25,7 @@ describe('database schema', () => {
     const meta = await db.meta.get('singleton')
     expect(meta?.deviceId).toEqual(expect.any(String))
     expect(meta?.deviceId?.length).toBeGreaterThan(0)
-    expect(meta?.schemaVersion).toBe(2)
+    expect(meta?.schemaVersion).toBe(3)
   })
 
   it('seeds the settings singleton with defaults', async () => {

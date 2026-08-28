@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { db, SCHEMA_VERSION } from '../db'
+import { db, DEFAULT_SETTINGS, SCHEMA_VERSION } from '../db'
 import { rebuildAllCards } from '../srs'
 
 const grade = z.union([
@@ -23,6 +23,8 @@ const deckSchema = z.object({
     })
     .nullable(),
   newPerDay: z.number(),
+  // Added in B3; older backups omit it.
+  answerMode: z.union([z.literal('type'), z.literal('choice')]).default('type'),
   createdAt: z.number(),
   updatedAt: z.number(),
   deviceId: z.string(),
@@ -81,6 +83,9 @@ const settingsSchema = z.object({
   masteryStabilityDays: z.number(),
   speedFastMs: z.number(),
   speedSlowMs: z.number(),
+  // Added in B3; older backups omit them.
+  speedFastMsChoice: z.number().default(DEFAULT_SETTINGS.speedFastMsChoice),
+  speedSlowMsChoice: z.number().default(DEFAULT_SETTINGS.speedSlowMsChoice),
   theme: z.union([z.literal('system'), z.literal('light'), z.literal('dark')]),
   lastBackupAt: z.number().nullable(),
 })

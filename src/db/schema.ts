@@ -7,13 +7,16 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
  * view folded from it.
  */
 
-// Bumped to 2 in B2 for the `mediaBlob` store. Stored on `meta` and in backups.
-export const SCHEMA_VERSION = 2
+// Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
+// choice speed caps. Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 3
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
 export type ReviewSource = 'auto' | 'override'
 export type ThemePref = 'system' | 'light' | 'dark'
+/** How the learner answers a card in review — free text or pick-from-four (B3). */
+export type AnswerMode = 'type' | 'choice'
 
 export interface DeckMapping {
   promptFields: number[]
@@ -29,6 +32,7 @@ export interface Deck {
   fieldNames: string[]
   mapping: DeckMapping | null
   newPerDay: number
+  answerMode: AnswerMode
   createdAt: number
   updatedAt: number
   deviceId: string
@@ -88,6 +92,10 @@ export interface Settings {
   masteryStabilityDays: number
   speedFastMs: number
   speedSlowMs: number
+  /** Fast/slow caps for `answerMode: 'choice'` decks — picking is quicker than
+   * typing, so these are tighter than `speedFastMs` / `speedSlowMs` (B3). */
+  speedFastMsChoice: number
+  speedSlowMsChoice: number
   theme: ThemePref
   lastBackupAt: number | null
 }
@@ -131,6 +139,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   masteryStabilityDays: 180,
   speedFastMs: 2500,
   speedSlowMs: 9000,
+  speedFastMsChoice: 1200,
+  speedSlowMsChoice: 5000,
   theme: 'system',
   lastBackupAt: null,
 }
@@ -149,4 +159,22 @@ export function defineSchema(db: Dexie): void {
   db.version(2).stores({
     mediaBlob: '[deckId+filename], deckId',
   })
+  // B3: no store/index change — backfill new columns on existing rows.
+  db.version(3)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Settings) => {
+          s.speedFastMsChoice ??= DEFAULT_SETTINGS.speedFastMsChoice
+          s.speedSlowMsChoice ??= DEFAULT_SETTINGS.speedSlowMsChoice
+        })
+      await tx
+        .table('deck')
+        .toCollection()
+        .modify((d: Deck) => {
+          d.answerMode ??= 'type'
+        })
+    })
 }

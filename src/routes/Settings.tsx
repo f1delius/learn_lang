@@ -33,6 +33,8 @@ const NUMERIC_FIELDS: {
     | 'masteryStabilityDays'
     | 'speedFastMs'
     | 'speedSlowMs'
+    | 'speedFastMsChoice'
+    | 'speedSlowMsChoice'
   >
   label: string
   step: string
@@ -44,6 +46,8 @@ const NUMERIC_FIELDS: {
   { key: 'masteryStabilityDays', label: 'Mastery threshold — stability (days)', step: '1', min: '1' },
   { key: 'speedFastMs', label: 'Fast-answer cap (ms)', step: '100', min: '0' },
   { key: 'speedSlowMs', label: 'Slow-answer cap (ms)', step: '100', min: '0' },
+  { key: 'speedFastMsChoice', label: 'Fast-answer cap — choice mode (ms)', step: '100', min: '0' },
+  { key: 'speedSlowMsChoice', label: 'Slow-answer cap — choice mode (ms)', step: '100', min: '0' },
 ]
 
 type FormKey = (typeof NUMERIC_FIELDS)[number]['key']
@@ -78,6 +82,8 @@ export function Settings() {
       masteryStabilityDays: Number(fieldValue('masteryStabilityDays')),
       speedFastMs: Number(fieldValue('speedFastMs')),
       speedSlowMs: Number(fieldValue('speedSlowMs')),
+      speedFastMsChoice: Number(fieldValue('speedFastMsChoice')),
+      speedSlowMsChoice: Number(fieldValue('speedSlowMsChoice')),
     }
     if (Object.values(patch).some((n) => !Number.isFinite(n))) return
     const needsRebuild = REBUILD_KEYS.some((k) => patch[k] !== settings[k])
@@ -192,28 +198,47 @@ export function Settings() {
             <div
               key={d.id}
               id={`deck-${d.id}`}
-              className="flex items-center justify-between gap-4"
+              className="flex flex-wrap items-center justify-between gap-4"
             >
               <span>{d.name}</span>
-              <label className="flex items-center gap-2 text-[var(--text-dim)]">
-                new cards / day
-                <input
-                  type="number"
-                  min="0"
-                  defaultValue={d.newPerDay}
-                  aria-label={`${d.name} new cards per day`}
-                  onBlur={(e) => {
-                    const n = Number(e.target.value)
-                    if (Number.isFinite(n) && n >= 0 && n !== d.newPerDay) {
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 text-[var(--text-dim)]">
+                  answer with
+                  <select
+                    value={d.answerMode ?? 'type'}
+                    aria-label={`${d.name} answer mode`}
+                    onChange={(e) => {
                       void db.deck.update(d.id, {
-                        newPerDay: n,
+                        answerMode: e.target.value as 'type' | 'choice',
                         updatedAt: Date.now(),
                       })
-                    }
-                  }}
-                  className="w-20 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[var(--text)]"
-                />
-              </label>
+                    }}
+                    className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[var(--text)]"
+                  >
+                    <option value="type">typing</option>
+                    <option value="choice">multiple choice</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 text-[var(--text-dim)]">
+                  new cards / day
+                  <input
+                    type="number"
+                    min="0"
+                    defaultValue={d.newPerDay}
+                    aria-label={`${d.name} new cards per day`}
+                    onBlur={(e) => {
+                      const n = Number(e.target.value)
+                      if (Number.isFinite(n) && n >= 0 && n !== d.newPerDay) {
+                        void db.deck.update(d.id, {
+                          newPerDay: n,
+                          updatedAt: Date.now(),
+                        })
+                      }
+                    }}
+                    className="w-20 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[var(--text)]"
+                  />
+                </label>
+              </div>
             </div>
           ))}
         </div>

@@ -184,6 +184,7 @@ export async function persistParsedDeck(
         fieldNames: parsed.fieldNames,
         mapping,
         newPerDay: DEFAULT_NEW_PER_DAY,
+        answerMode: 'type',
         createdAt: now,
         updatedAt: now,
         deviceId,

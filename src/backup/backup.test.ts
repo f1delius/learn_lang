@@ -11,6 +11,7 @@ const deckRow: Deck = {
   fieldNames: ['F', 'B'],
   mapping: { promptFields: [0], answerFields: [1], reverse: false },
   newPerDay: 20,
+  answerMode: 'type',
   createdAt: 0,
   updatedAt: 0,
   deviceId: 'A',

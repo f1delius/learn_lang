@@ -11,6 +11,14 @@
   --border: #e2e2e5;
   --accent: #6d28d9;
   --accent-contrast: #ffffff;
+
+  /* Stats charts (B4): one blue hue, light→dark. Ordinal ramp — validated
+     against the dataviz skill for both surfaces. Swap here to retheme. */
+  --viz-1: #86b6ef;
+  --viz-2: #5598e7;
+  --viz-3: #2a78d6;
+  --viz-4: #1c5cab;
+  --viz-5: #104281;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +30,11 @@
     --border: #2e2f37;
     --accent: #a78bfa;
     --accent-contrast: #15161a;
+    --viz-1: #9ec5f4;
+    --viz-2: #6da7ec;
+    --viz-3: #3987e5;
+    --viz-4: #256abf;
+    --viz-5: #184f95;
   }
 }
 
@@ -33,6 +46,11 @@
   --border: #2e2f37;
   --accent: #a78bfa;
   --accent-contrast: #15161a;
+  --viz-1: #9ec5f4;
+  --viz-2: #6da7ec;
+  --viz-3: #3987e5;
+  --viz-4: #256abf;
+  --viz-5: #184f95;
 }
 
 html,

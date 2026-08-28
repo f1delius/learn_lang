@@ -20,7 +20,7 @@ it is doing, then work only within that phase's scope.
 | B1 | Modern `.anki21b` format | ✅ done |
 | B2 | Media (images) from `.apkg` | ✅ done |
 | B3 | Multiple-choice answer mode | ✅ done |
-| B4 | Stats screen | ⬜ not started |
+| B4 | Stats screen | ✅ done |
 | B5 | Leech detection + cram mode | ⬜ not started |
 | B6 | CSV / TSV import | ⬜ not started |
 | C1 | Sync protocol + merge logic | ⬜ not started |

@@ -4,6 +4,7 @@ import { Home } from './routes/Home'
 import { Import } from './routes/Import'
 import { Study } from './routes/Study'
 import { Settings } from './routes/Settings'
+import { StatsPage } from './stats/StatsPage'
 import { UpdatePrompt } from './pwa/UpdatePrompt'
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
           <Route index element={<Home />} />
           <Route path="import" element={<Import />} />
           <Route path="study/:deckId" element={<Study />} />
+          <Route path="stats" element={<StatsPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

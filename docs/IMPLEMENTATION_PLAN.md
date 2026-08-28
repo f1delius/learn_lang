@@ -14,7 +14,7 @@ it is doing, then work only within that phase's scope.
 | A2 | Anki `.apkg` parser (legacy schema) | ✅ done |
 | A3 | Import flow + field mapping + persistence | ✅ done |
 | A4 | Answer-matching library | ✅ done |
-| A5 | SRS core | ⬜ not started |
+| A5 | SRS core | ✅ done |
 | A6 | Review session + home + settings + wire-up | ⬜ not started |
 | A7 | PWA / offline / deploy hardening | ⬜ not started |
 | B1 | Modern `.anki21b` format | ⬜ not started |

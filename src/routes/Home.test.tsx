@@ -39,7 +39,7 @@ describe('Home', () => {
     ).toBeInTheDocument()
   })
 
-  it('lists each deck with its card count and a Study link', async () => {
+  it('lists each deck with its counts and a Study link', async () => {
     await db.deck.add(deckRow)
     await db.card.bulkAdd([
       { id: 'c1', noteId: 'n1', deckId: 'd1', direction: 'fwd', promptText: 'cat', answerRaw: 'gato', acceptedAnswers: ['gato'] },
@@ -49,7 +49,8 @@ describe('Home', () => {
     renderHome()
 
     expect(await screen.findByText('Spanish')).toBeInTheDocument()
-    expect(screen.getByText(/2 cards · Basic/)).toBeInTheDocument()
+    // two never-studied cards → "2 new"
+    expect(screen.getByText(/0 due · 2 new · 0 learning · 0 mastered/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Study' })).toHaveAttribute(
       'href',
       '/study/d1',

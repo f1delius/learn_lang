@@ -5,7 +5,9 @@ by typing the meaning, and let speed-aware FSRS scheduling decide what you see n
 All data lives in the browser (IndexedDB) — no backend, no accounts.
 
 The build is phased. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
-for the full plan and per-phase status. **Phase A1** (this scaffold) is done.
+for the full plan and per-phase status. The MVP daily loop (**Phases A1–A6**) is
+in place: import an `.apkg`, study by typing the meaning, speed-aware FSRS
+scheduling, JSON backup. Next up is **A7** (PWA / offline).
 
 ## Develop
 

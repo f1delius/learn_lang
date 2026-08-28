@@ -1,18 +1,23 @@
 import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db'
+import { deckStats } from '../review/deckStats'
 
 export function Home() {
   const decks = useLiveQuery(async () => {
     const rows = await db.deck.toArray()
     rows.sort((a, b) => a.name.localeCompare(b.name))
+    const now = Date.now()
     return Promise.all(
-      rows.map(async (d) => ({
-        id: d.id,
-        name: d.name,
-        noteTypeName: d.noteTypeName,
-        cardCount: await db.card.where('deckId').equals(d.id).count(),
-      })),
+      rows.map(async (d) => {
+        const stats = await deckStats(d.id, now)
+        return {
+          id: d.id,
+          name: d.name,
+          newAvailable: Math.min(d.newPerDay, stats.fresh),
+          stats,
+        }
+      }),
     )
   }, [])
 
@@ -38,15 +43,20 @@ export function Home() {
                 <div>
                   <div className="font-medium">{d.name}</div>
                   <div className="text-sm text-[var(--text-dim)]">
-                    {d.cardCount} card{d.cardCount === 1 ? '' : 's'} ·{' '}
-                    {d.noteTypeName}
+                    {d.stats.due} due · {d.newAvailable} new ·{' '}
+                    {d.stats.learning} learning · {d.stats.mastered} mastered
                   </div>
                 </div>
                 <Link
                   to={`/study/${d.id}`}
-                  className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm hover:text-[var(--text)]"
+                  className={[
+                    'rounded-md border px-3 py-1.5 text-sm',
+                    d.stats.toStudy > 0
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'border-[var(--border)] text-[var(--text-dim)]',
+                  ].join(' ')}
                 >
-                  Study
+                  {d.stats.toStudy > 0 ? 'Study' : 'Review'}
                 </Link>
               </li>
             ))}

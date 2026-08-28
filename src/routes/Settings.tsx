@@ -1,34 +1,294 @@
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db'
+import { db, type Settings as SettingsRow, type ThemePref } from '../db'
+import { rebuildAllCards } from '../srs'
+import {
+  exportBackup,
+  importBackup,
+  parseBackup,
+  type ImportMode,
+} from '../backup/backup'
+
+const THEMES: ThemePref[] = ['system', 'light', 'dark']
+const THEME_LABEL: Record<ThemePref, string> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
+}
+const STALE_MS = 7 * 86_400_000
+
+// Fields that change the schedule and so need every card refolded on save.
+const REBUILD_KEYS = [
+  'targetRetention',
+  'maximumInterval',
+  'masteryStabilityDays',
+] as const
+
+const NUMERIC_FIELDS: {
+  key: keyof Pick<
+    SettingsRow,
+    | 'targetRetention'
+    | 'maximumInterval'
+    | 'masteryStabilityDays'
+    | 'speedFastMs'
+    | 'speedSlowMs'
+  >
+  label: string
+  step: string
+  min: string
+  max?: string
+}[] = [
+  { key: 'targetRetention', label: 'Target retention', step: '0.01', min: '0.7', max: '0.99' },
+  { key: 'maximumInterval', label: 'Maximum interval (days)', step: '1', min: '1' },
+  { key: 'masteryStabilityDays', label: 'Mastery threshold — stability (days)', step: '1', min: '1' },
+  { key: 'speedFastMs', label: 'Fast-answer cap (ms)', step: '100', min: '0' },
+  { key: 'speedSlowMs', label: 'Slow-answer cap (ms)', step: '100', min: '0' },
+]
+
+type FormKey = (typeof NUMERIC_FIELDS)[number]['key']
+type FormState = Record<FormKey, string>
 
 export function Settings() {
   const settings = useLiveQuery(() => db.settings.get('singleton'), [])
-  const meta = useLiveQuery(() => db.meta.get('singleton'), [])
+  const decks = useLiveQuery(async () => {
+    const rows = await db.deck.toArray()
+    rows.sort((a, b) => a.name.localeCompare(b.name))
+    return rows
+  }, [])
+
+  // Edits held here until "Save"; unset keys fall back to the stored value.
+  const [edits, setEdits] = useState<Partial<FormState>>({})
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [importMode, setImportMode] = useState<ImportMode>('merge')
+  const [importMsg, setImportMsg] = useState('')
+  const [now] = useState(() => Date.now())
+
+  if (!settings) {
+    return <p className="text-[var(--text-dim)]">Loading…</p>
+  }
+
+  const fieldValue = (key: FormKey): string =>
+    edits[key] ?? String(settings[key])
+
+  const saveScheduler = async () => {
+    const patch = {
+      targetRetention: Number(fieldValue('targetRetention')),
+      maximumInterval: Number(fieldValue('maximumInterval')),
+      masteryStabilityDays: Number(fieldValue('masteryStabilityDays')),
+      speedFastMs: Number(fieldValue('speedFastMs')),
+      speedSlowMs: Number(fieldValue('speedSlowMs')),
+    }
+    if (Object.values(patch).some((n) => !Number.isFinite(n))) return
+    const needsRebuild = REBUILD_KEYS.some((k) => patch[k] !== settings[k])
+    setStatus('saving')
+    await db.settings.update('singleton', patch)
+    if (needsRebuild) await rebuildAllCards()
+    setEdits({})
+    setStatus('saved')
+  }
+
+  const exportNow = async () => {
+    const file = await exportBackup()
+    const blob = new Blob([JSON.stringify(file, null, 2)], {
+      type: 'application/json',
+    })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `learn_lang-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    await db.settings.update('singleton', { lastBackupAt: Date.now() })
+  }
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return
+    setImportMsg('')
+    try {
+      const parsed = parseBackup(JSON.parse(await file.text()))
+      await importBackup(parsed, importMode)
+      setImportMsg('Backup loaded.')
+    } catch {
+      setImportMsg('That file is not a valid learn_lang backup.')
+    }
+  }
+
+  const backupStale =
+    settings.lastBackupAt === null || now - settings.lastBackupAt > STALE_MS
 
   return (
-    <section>
+    <section className="space-y-10">
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-      <p className="mt-2 text-[var(--text-dim)]">
-        Editable settings and JSON backup land in Phase A6. Current values:
-      </p>
-      <dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
-        <dt className="text-[var(--text-dim)]">Device ID</dt>
-        <dd>
-          <code>{meta?.deviceId ?? '…'}</code>
-        </dd>
-        <dt className="text-[var(--text-dim)]">Target retention</dt>
-        <dd>{settings?.targetRetention ?? '…'}</dd>
-        <dt className="text-[var(--text-dim)]">Maximum interval (days)</dt>
-        <dd>{settings?.maximumInterval ?? '…'}</dd>
-        <dt className="text-[var(--text-dim)]">Mastery stability (days)</dt>
-        <dd>{settings?.masteryStabilityDays ?? '…'}</dd>
-        <dt className="text-[var(--text-dim)]">Speed: fast / slow (ms)</dt>
-        <dd>
-          {settings ? `${settings.speedFastMs} / ${settings.speedSlowMs}` : '…'}
-        </dd>
-        <dt className="text-[var(--text-dim)]">Theme</dt>
-        <dd>{settings?.theme ?? '…'}</dd>
-      </dl>
+
+      <div>
+        <h2 className="font-medium">Theme</h2>
+        <div className="mt-2 flex gap-2">
+          {THEMES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={settings.theme === t}
+              onClick={() => void db.settings.update('singleton', { theme: t })}
+              className={[
+                'rounded-md border px-3 py-1.5 text-sm',
+                settings.theme === t
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                  : 'border-[var(--border)]',
+              ].join(' ')}
+            >
+              {THEME_LABEL[t]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-medium">Scheduler</h2>
+        <div className="mt-2 grid max-w-md grid-cols-[1fr_max-content] items-center gap-x-4 gap-y-2 text-sm">
+          {NUMERIC_FIELDS.map((f) => (
+            <label key={f.key} className="contents">
+              <span className="text-[var(--text-dim)]">{f.label}</span>
+              <input
+                type="number"
+                value={fieldValue(f.key)}
+                step={f.step}
+                min={f.min}
+                max={f.max}
+                onChange={(e) => {
+                  setEdits({ ...edits, [f.key]: e.target.value })
+                  setStatus('idle')
+                }}
+                className="w-28 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1"
+              />
+            </label>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center gap-3 text-sm">
+          <button
+            type="button"
+            onClick={() => void saveScheduler()}
+            disabled={status === 'saving'}
+            className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-contrast)] disabled:opacity-50"
+          >
+            Save
+          </button>
+          {status === 'saving' && (
+            <span className="text-[var(--text-dim)]">Refolding cards…</span>
+          )}
+          {status === 'saved' && (
+            <span className="text-[var(--text-dim)]">Saved.</span>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-medium">Decks</h2>
+        {decks && decks.length === 0 && (
+          <p className="mt-2 text-sm text-[var(--text-dim)]">No decks yet.</p>
+        )}
+        <div className="mt-2 space-y-2 text-sm">
+          {decks?.map((d) => (
+            <div
+              key={d.id}
+              id={`deck-${d.id}`}
+              className="flex items-center justify-between gap-4"
+            >
+              <span>{d.name}</span>
+              <label className="flex items-center gap-2 text-[var(--text-dim)]">
+                new cards / day
+                <input
+                  type="number"
+                  min="0"
+                  defaultValue={d.newPerDay}
+                  aria-label={`${d.name} new cards per day`}
+                  onBlur={(e) => {
+                    const n = Number(e.target.value)
+                    if (Number.isFinite(n) && n >= 0 && n !== d.newPerDay) {
+                      void db.deck.update(d.id, {
+                        newPerDay: n,
+                        updatedAt: Date.now(),
+                      })
+                    }
+                  }}
+                  className="w-20 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[var(--text)]"
+                />
+              </label>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-medium">Backup</h2>
+        <p className="mt-1 text-sm text-[var(--text-dim)]">
+          Everything lives in this browser. Export regularly — clearing site data
+          or browser eviction wipes it.
+        </p>
+        {backupStale && (
+          <p className="mt-2 rounded-md bg-[var(--bg-elev)] p-2 text-sm">
+            {settings.lastBackupAt === null
+              ? 'You have never backed up.'
+              : 'Your last backup is over a week old.'}
+          </p>
+        )}
+        <p className="mt-2 text-xs text-[var(--text-dim)]">
+          Last backup:{' '}
+          {settings.lastBackupAt
+            ? new Date(settings.lastBackupAt).toLocaleString()
+            : 'never'}
+        </p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <button
+            type="button"
+            onClick={() => void exportNow()}
+            className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-contrast)]"
+          >
+            Export JSON
+          </button>
+
+          <fieldset className="flex items-center gap-2">
+            {(['merge', 'replace'] as ImportMode[]).map((m) => (
+              <label key={m} className="flex items-center gap-1">
+                <input
+                  type="radio"
+                  name="import-mode"
+                  checked={importMode === m}
+                  onChange={() => setImportMode(m)}
+                />
+                {m}
+              </label>
+            ))}
+          </fieldset>
+
+          <label className="cursor-pointer rounded-md border border-[var(--border)] px-3 py-2">
+            Import JSON
+            <input
+              type="file"
+              accept="application/json,.json"
+              aria-label="Backup JSON file"
+              className="sr-only"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                void importFile(file)
+              }}
+            />
+          </label>
+        </div>
+        {importMsg && <p className="mt-2 text-sm">{importMsg}</p>}
+      </div>
+
+      <DeviceId />
     </section>
+  )
+}
+
+function DeviceId() {
+  const meta = useLiveQuery(() => db.meta.get('singleton'), [])
+  return (
+    <p className="text-xs text-[var(--text-dim)]">
+      Device ID <code>{meta?.deviceId ?? '…'}</code>
+    </p>
   )
 }

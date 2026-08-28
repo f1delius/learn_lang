@@ -1,0 +1,201 @@
+import { useEffect, useState } from 'react'
+import type { Grade } from '../db'
+import { AnswerForm } from './AnswerForm'
+import { sanitizeHtml } from './sanitize'
+import { Summary } from './Summary'
+import { useReviewSession } from './useReviewSession'
+
+const GRADE_LABEL: Record<Grade, string> = {
+  1: 'Again',
+  2: 'Hard',
+  3: 'Good',
+  4: 'Easy',
+}
+const GRADES: Grade[] = [1, 2, 3, 4]
+
+function mmss(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+}
+
+interface Props {
+  deckId: string
+  deckName: string
+  onRestart: () => void
+}
+
+export function ReviewSession({ deckId, deckName, onRestart }: Props) {
+  const s = useReviewSession(deckId)
+  const [now, setNow] = useState(() => Date.now())
+
+  const { phase, card, reveal, overrideGrade } = s
+  const effectiveGrade: Grade | null = reveal
+    ? (overrideGrade ?? reveal.autoGrade)
+    : null
+
+  // running clock, stopped once the session ends
+  useEffect(() => {
+    if (phase === 'done' || phase === 'empty' || phase === 'loading') return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [phase])
+
+  // keyboard: Esc ends; in reveal, 1–4 override and Enter continues
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        s.end()
+        return
+      }
+      if (phase !== 'reveal') return
+      if (e.key === 'Enter') {
+        e.preventDefault()
+        s.commit()
+      } else if (e.key >= '1' && e.key <= '4') {
+        e.preventDefault()
+        s.setOverride(Number(e.key) as Grade)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase, s])
+
+  if (phase === 'loading') {
+    return <p className="text-[var(--text-dim)]">Building your queue…</p>
+  }
+
+  if (phase === 'empty') {
+    return (
+      <section>
+        <h1 className="text-2xl font-semibold tracking-tight">{deckName}</h1>
+        <p className="mt-2 text-[var(--text-dim)]">
+          Nothing due right now. Come back later, or raise new cards per day in
+          Settings.
+        </p>
+      </section>
+    )
+  }
+
+  if (phase === 'done') {
+    return (
+      <Summary
+        stats={s.stats}
+        elapsedMs={now - s.startedAt}
+        onRestart={onRestart}
+      />
+    )
+  }
+
+  const accuracy = s.stats.reviewed
+    ? Math.round((s.stats.correct / s.stats.reviewed) * 100)
+    : 0
+  const progress = s.total ? Math.min(1, s.position / s.total) : 0
+
+  return (
+    <section>
+      <div className="flex items-center gap-4 text-sm text-[var(--text-dim)]">
+        <span>
+          {s.position} / {s.total}
+        </span>
+        <span>{accuracy}% correct</span>
+        <span>{mmss(now - s.startedAt)}</span>
+        <button
+          type="button"
+          onClick={s.end}
+          className="ml-auto rounded-md border border-[var(--border)] px-2 py-1"
+        >
+          End
+        </button>
+      </div>
+      <div className="mt-2 h-1 w-full rounded bg-[var(--bg-elev)]">
+        <div
+          className="h-1 rounded bg-[var(--accent)]"
+          style={{ width: `${progress * 100}%` }}
+        />
+      </div>
+
+      {card && (
+        <div
+          className="mt-10 text-center text-3xl leading-snug"
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(card.promptText) }}
+        />
+      )}
+
+      {phase === 'prompt' && (
+        <AnswerForm
+          key={s.position}
+          canUndo={s.canUndo}
+          onSubmit={s.submit}
+          onUndo={s.undo}
+        />
+      )}
+
+      {phase === 'reveal' && reveal && card && (
+        <div className="mt-8">
+          <p
+            className={
+              reveal.correct
+                ? 'font-semibold text-green-600 dark:text-green-400'
+                : 'font-semibold text-red-600 dark:text-red-400'
+            }
+          >
+            {reveal.correct
+              ? reveal.fuzzy
+                ? 'Close — counted as correct'
+                : 'Correct'
+              : 'Incorrect'}
+          </p>
+
+          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-[var(--text-dim)]">You typed</dt>
+            <dd>{reveal.answerText || <em>(nothing)</em>}</dd>
+            <dt className="text-[var(--text-dim)]">Answer</dt>
+            <dd
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(card.answerRaw) }}
+            />
+            {card.acceptedAnswers.length > 1 && (
+              <>
+                <dt className="text-[var(--text-dim)]">Also accepted</dt>
+                <dd>{card.acceptedAnswers.join(', ')}</dd>
+              </>
+            )}
+          </dl>
+
+          <div className="mt-5">
+            <div className="flex items-center gap-2">
+              {GRADES.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={effectiveGrade === g}
+                  onClick={() => s.setOverride(g)}
+                  className={[
+                    'rounded-md border px-3 py-1.5 text-sm',
+                    effectiveGrade === g
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-contrast)]'
+                      : 'border-[var(--border)]',
+                  ].join(' ')}
+                >
+                  {g} · {GRADE_LABEL[g]}
+                </button>
+              ))}
+              <span className="ml-2 text-xs text-[var(--text-dim)]">
+                {overrideGrade === null || overrideGrade === reveal.autoGrade
+                  ? 'auto'
+                  : 'override'}
+              </span>
+            </div>
+            <button
+              type="button"
+              autoFocus
+              onClick={s.commit}
+              className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)]"
+            >
+              Continue
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

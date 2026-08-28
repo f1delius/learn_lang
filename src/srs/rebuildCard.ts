@@ -72,3 +72,13 @@ export async function rebuildCard(cardId: string): Promise<void> {
     mastered: card.stability >= settings.masteryStabilityDays,
   })
 }
+
+/**
+ * Refold every card's `scheduler` row. Used after a settings change that
+ * affects scheduling (`targetRetention`, `maximumInterval`,
+ * `masteryStabilityDays`) or after a backup merge that added events.
+ */
+export async function rebuildAllCards(): Promise<void> {
+  const ids = (await db.card.toCollection().primaryKeys()) as string[]
+  for (const id of ids) await rebuildCard(id)
+}

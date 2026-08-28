@@ -7,7 +7,8 @@ import {
   type Direction,
   type Note,
 } from '../db'
-import { joinFields, plainText } from './mapping'
+import { deriveAcceptedAnswers } from '../matching'
+import { joinFields } from './mapping'
 
 // Anki's own default. The Settings screen (A6) makes this per-deck editable.
 const DEFAULT_NEW_PER_DAY = 20
@@ -21,15 +22,6 @@ export interface DeckPersistResult {
   cardCount: number
   /** cards dropped because their prompt or answer was empty. */
   skippedCards: number
-}
-
-/**
- * Placeholder for A4's `deriveAcceptedAnswers` (its `src/matching/` module does
- * not exist yet). A6 backfills real derivation on import.
- */
-function stubAcceptedAnswers(answerRaw: string): string[] {
-  const text = plainText(answerRaw).toLowerCase()
-  return text ? [text] : []
 }
 
 function directionsFor(mapping: DeckMapping): Direction[] {
@@ -116,7 +108,7 @@ export async function persistParsedDeck(
           direction,
           promptText,
           answerRaw,
-          acceptedAnswers: stubAcceptedAnswers(answerRaw),
+          acceptedAnswers: deriveAcceptedAnswers(answerRaw),
         })
       }
     }

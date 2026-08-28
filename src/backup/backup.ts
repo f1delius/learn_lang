@@ -90,6 +90,12 @@ const syncStateSchema = z.object({
   lastSeqSeen: z.number(),
 })
 
+const mediaBlobSchema = z.object({
+  deckId: z.string(),
+  filename: z.string(),
+  dataUri: z.string(),
+})
+
 const metaSchema = z.object({
   id: z.literal('singleton'),
   deviceId: z.string(),
@@ -109,6 +115,8 @@ export const backupSchema = z.object({
     settings: z.array(settingsSchema),
     syncState: z.array(syncStateSchema),
     meta: z.array(metaSchema),
+    // Added in B2; older backups omit it.
+    mediaBlob: z.array(mediaBlobSchema).default([]),
   }),
 })
 
@@ -117,22 +125,42 @@ export type ImportMode = 'replace' | 'merge'
 
 /** Serialise every store into one plain object for a downloadable JSON file. */
 export async function exportBackup(): Promise<BackupFile> {
-  const [deck, note, card, reviewLog, scheduler, settings, syncState, meta] =
-    await Promise.all([
-      db.deck.toArray(),
-      db.note.toArray(),
-      db.card.toArray(),
-      db.reviewLog.toArray(),
-      db.scheduler.toArray(),
-      db.settings.toArray(),
-      db.syncState.toArray(),
-      db.meta.toArray(),
-    ])
+  const [
+    deck,
+    note,
+    card,
+    reviewLog,
+    scheduler,
+    settings,
+    syncState,
+    meta,
+    mediaBlob,
+  ] = await Promise.all([
+    db.deck.toArray(),
+    db.note.toArray(),
+    db.card.toArray(),
+    db.reviewLog.toArray(),
+    db.scheduler.toArray(),
+    db.settings.toArray(),
+    db.syncState.toArray(),
+    db.meta.toArray(),
+    db.mediaBlob.toArray(),
+  ])
   return {
     format: 'learn_lang-backup',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: Date.now(),
-    data: { deck, note, card, reviewLog, scheduler, settings, syncState, meta },
+    data: {
+      deck,
+      note,
+      card,
+      reviewLog,
+      scheduler,
+      settings,
+      syncState,
+      meta,
+      mediaBlob,
+    },
   }
 }
 
@@ -150,6 +178,7 @@ const CONTENT_TABLES = [
   db.settings,
   db.syncState,
   db.meta,
+  db.mediaBlob,
 ]
 
 /**
@@ -177,6 +206,7 @@ export async function importBackup(
       await db.settings.bulkAdd(d.settings)
       await db.syncState.bulkAdd(d.syncState)
       await db.meta.bulkAdd(d.meta)
+      await db.mediaBlob.bulkAdd(d.mediaBlob)
     })
     return
   }
@@ -188,6 +218,7 @@ export async function importBackup(
     await db.reviewLog.bulkPut(d.reviewLog)
     await db.settings.bulkPut(d.settings)
     await db.syncState.bulkPut(d.syncState)
+    await db.mediaBlob.bulkPut(d.mediaBlob)
   })
   await rebuildAllCards()
 }

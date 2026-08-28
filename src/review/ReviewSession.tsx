@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Grade } from '../db'
 import { AnswerForm } from './AnswerForm'
-import { sanitizeHtml } from './sanitize'
+import { CardHtml } from './CardHtml'
 import { Summary } from './Summary'
 import { useReviewSession } from './useReviewSession'
 
@@ -115,9 +115,10 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
       </div>
 
       {card && (
-        <div
+        <CardHtml
+          html={card.promptText}
+          deckId={deckId}
           className="mt-10 text-center text-3xl leading-snug"
-          dangerouslySetInnerHTML={{ __html: sanitizeHtml(card.promptText) }}
         />
       )}
 
@@ -150,9 +151,9 @@ export function ReviewSession({ deckId, deckName, onRestart }: Props) {
             <dt className="text-[var(--text-dim)]">You typed</dt>
             <dd>{reveal.answerText || <em>(nothing)</em>}</dd>
             <dt className="text-[var(--text-dim)]">Answer</dt>
-            <dd
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(card.answerRaw) }}
-            />
+            <dd>
+              <CardHtml html={card.answerRaw} deckId={deckId} />
+            </dd>
             {card.acceptedAnswers.length > 1 && (
               <>
                 <dt className="text-[var(--text-dim)]">Also accepted</dt>

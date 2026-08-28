@@ -22,7 +22,17 @@ describe('sanitizeHtml', () => {
       '<span>hi</span>',
     )
     expect(sanitizeHtml('safe<script>evil()</script>')).toBe('safe')
-    expect(sanitizeHtml('<img src="x.png" onerror="evil()">')).toBe('')
+  })
+
+  it('keeps <img> with only its src and alt', () => {
+    expect(sanitizeHtml('<img src="cat.png" onerror="evil()">')).toBe(
+      '<img src="cat.png" alt="">',
+    )
+    expect(sanitizeHtml('<img src="a b.png" alt="a cat">')).toBe(
+      '<img src="a b.png" alt="a cat">',
+    )
+    expect(sanitizeHtml('<img alt="no source">')).toBe('')
+    expect(sanitizeHtml('<img src="x&quot; onerror=y.png">')).toContain('&quot;')
   })
 
   it('escapes bare text so it cannot inject markup', () => {

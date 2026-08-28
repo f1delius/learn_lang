@@ -98,4 +98,18 @@ describe('parseApkg — modern .anki21b', () => {
     expect(cloze.noteTypeName).toBe('Cloze B1')
     expect(cloze.isCloze).toBe(true)
   })
+
+  it('decompresses the protobuf media manifest and extracts images only', async () => {
+    const { media } = await parseApkg(fixture('synthetic-modern.apkg'))
+
+    expect(media.map((m) => m.name)).toEqual(['dot.png']) // sound.mp3 left behind
+    expect([...media[0].data.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
+  })
+})
+
+describe('parseApkg — media', () => {
+  it('returns [] for a legacy fixture with no media', async () => {
+    const { media } = await parseApkg(fixture('synthetic.apkg'))
+    expect(media).toEqual([])
+  })
 })

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { ParsedDeck } from '../anki'
+import type { MediaFile, ParsedDeck } from '../anki'
 import { db, type DeckMapping } from '../db'
 import { persistParsedDeck } from './persist'
 
@@ -23,9 +23,18 @@ const THREE = deck([
 ])
 
 beforeEach(async () => {
-  await db.transaction('rw', [db.deck, db.note, db.card], async () => {
-    await Promise.all([db.deck.clear(), db.note.clear(), db.card.clear()])
-  })
+  await db.transaction(
+    'rw',
+    [db.deck, db.note, db.card, db.mediaBlob],
+    async () => {
+      await Promise.all([
+        db.deck.clear(),
+        db.note.clear(),
+        db.card.clear(),
+        db.mediaBlob.clear(),
+      ])
+    },
+  )
 })
 
 describe('persistParsedDeck — fresh import', () => {
@@ -124,5 +133,40 @@ describe('persistParsedDeck — re-import (same sourceHash)', () => {
     await persistParsedDeck('hash', other, FWD)
 
     expect(await db.deck.count()).toBe(2)
+  })
+})
+
+describe('persistParsedDeck — media', () => {
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])
+  const media: MediaFile[] = [
+    { name: 'cat.png', data: PNG },
+    { name: 'unused.png', data: PNG },
+  ]
+  const withImage = deck([
+    { guid: 'g1', fields: ['<img src="cat.png">', 'a cat'], tags: [] },
+    { guid: 'g2', fields: ['plain', 'answer'], tags: [] },
+  ])
+
+  it('stores only the images a card references, keyed by deck + filename', async () => {
+    const { deckId } = await persistParsedDeck('hash', withImage, FWD, media)
+
+    const rows = await db.mediaBlob.where('deckId').equals(deckId).toArray()
+    expect(rows.map((r) => r.filename)).toEqual(['cat.png'])
+    expect(rows[0].dataUri).toBe(
+      `data:image/png;base64,${Buffer.from(PNG).toString('base64')}`,
+    )
+  })
+
+  it('replaces a deck’s media on re-import', async () => {
+    const { deckId } = await persistParsedDeck('hash', withImage, FWD, media)
+    expect(await db.mediaBlob.where('deckId').equals(deckId).count()).toBe(1)
+
+    // same file, image reference gone → its blob should be dropped
+    const noImage = deck([
+      { guid: 'g1', fields: ['cat', 'a cat'], tags: [] },
+      { guid: 'g2', fields: ['plain', 'answer'], tags: [] },
+    ])
+    await persistParsedDeck('hash', noImage, FWD, [])
+    expect(await db.mediaBlob.where('deckId').equals(deckId).count()).toBe(0)
   })
 })

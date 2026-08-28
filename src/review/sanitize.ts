@@ -1,6 +1,6 @@
-// Formatting tags worth keeping from an Anki field. Everything else (scripts,
-// styles, images, links, event handlers, inline styles) is dropped — real media
-// and full template rendering arrive in Parts B/E.
+// Formatting tags worth keeping from an Anki field. `<img>` is handled
+// specially below (src + alt only). Everything else (scripts, styles, links,
+// event handlers, inline styles) is dropped — full template rendering is E2.
 const ALLOWED_TAGS = new Set([
   'B', 'STRONG', 'I', 'EM', 'U', 'S', 'BR', 'DIV', 'P', 'SPAN',
   'UL', 'OL', 'LI', 'RUBY', 'RT', 'RP', 'SUB', 'SUP', 'SMALL',
@@ -15,6 +15,10 @@ function escapeText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
+function escapeAttr(s: string): string {
+  return escapeText(s).replace(/"/g, '&quot;')
+}
+
 function serialize(node: Node): string {
   let out = ''
   node.childNodes.forEach((child) => {
@@ -26,6 +30,16 @@ function serialize(node: Node): string {
     const el = child as Element
     const tag = el.tagName
     if (DROP_CONTENT.has(tag)) return
+    if (tag === 'IMG') {
+      // Keep the reference to media the importer stored; CardHtml resolves it to
+      // a blob: URL. Every other attribute (onerror, style, …) is dropped.
+      const src = el.getAttribute('src')?.trim() ?? ''
+      if (src) {
+        const alt = el.getAttribute('alt') ?? ''
+        out += `<img src="${escapeAttr(src)}" alt="${escapeAttr(alt)}">`
+      }
+      return
+    }
     const inner = serialize(el)
     if (!ALLOWED_TAGS.has(tag)) {
       out += inner // unwrap: keep the text, drop the tag

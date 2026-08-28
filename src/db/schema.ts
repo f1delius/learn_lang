@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 
 /**
  * Data model — see docs/IMPLEMENTATION_PLAN.md "Shared context 2 — Architecture".
@@ -7,7 +7,8 @@ import Dexie, { type EntityTable } from 'dexie'
  * view folded from it.
  */
 
-export const SCHEMA_VERSION = 1
+// Bumped to 2 in B2 for the `mediaBlob` store. Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 2
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -96,6 +97,16 @@ export interface SyncState {
   lastSeqSeen: number
 }
 
+/** An image from an imported `.apkg`, keyed by `[deckId, filename]` so the same
+ * file referenced by two decks is stored per deck (B2). Kept as a ready-to-use
+ * `data:` URI so review-time rendering is a plain string swap. */
+export interface MediaBlob {
+  deckId: string
+  filename: string
+  /** `data:<mime>;base64,…` — drop straight into an `<img src>`. */
+  dataUri: string
+}
+
 export interface Meta {
   id: 'singleton'
   deviceId: string
@@ -111,6 +122,7 @@ export type LearnLangDB = Dexie & {
   settings: EntityTable<Settings, 'id'>
   syncState: EntityTable<SyncState, 'peerId'>
   meta: EntityTable<Meta, 'id'>
+  mediaBlob: Table<MediaBlob, [string, string]>
 }
 
 export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
@@ -124,7 +136,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
 }
 
 export function defineSchema(db: Dexie): void {
-  db.version(SCHEMA_VERSION).stores({
+  db.version(1).stores({
     deck: 'id, sourceHash, updatedAt',
     note: 'id, deckId, ankiGuid',
     card: 'id, noteId, deckId',
@@ -133,5 +145,8 @@ export function defineSchema(db: Dexie): void {
     settings: 'id',
     syncState: 'peerId',
     meta: 'id',
+  })
+  db.version(2).stores({
+    mediaBlob: '[deckId+filename], deckId',
   })
 }

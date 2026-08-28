@@ -47,3 +47,11 @@ body {
   color: var(--text);
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* Images from imported Anki cards (B2). */
+.card-html img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem auto;
+}

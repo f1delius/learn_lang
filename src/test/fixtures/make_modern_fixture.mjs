@@ -77,14 +77,40 @@ const sqliteBytes = Buffer.from(db.export())
 db.close()
 
 const tmp = mkdtempSync(join(tmpdir(), 'anki21b-'))
-const rawPath = join(tmp, 'collection.anki21')
-const zstPath = join(tmp, 'collection.anki21b')
-writeFileSync(rawPath, sqliteBytes)
-execFileSync('zstd', ['-q', '-f', '-o', zstPath, rawPath])
+
+/** zstd-compress `bytes` the way Anki's modern exporter does (B2 reads these). */
+function zstd(bytes) {
+  const inPath = join(tmp, 'in.bin')
+  const outPath = join(tmp, 'out.zst')
+  writeFileSync(inPath, bytes)
+  execFileSync('zstd', ['-q', '-f', '-o', outPath, inPath])
+  return new Uint8Array(readFileSync(outPath))
+}
+
+/** Encode a length-delimited protobuf field (`<<3 | 2` tag, varint length). */
+function lenField(fieldNo, payload) {
+  return Buffer.concat([Buffer.from([(fieldNo << 3) | 2, payload.length]), payload])
+}
+
+// `media` manifest: protobuf MediaEntries { repeated MediaEntry entries = 1 },
+// MediaEntry { string name = 1; ... }. Entry index i is the zip file named `i`.
+// One image (kept by B2) and one audio file (left in the archive for E2).
+const mediaNames = ['dot.png', 'sound.mp3']
+const mediaEntries = Buffer.concat(
+  mediaNames.map((name) => lenField(1, lenField(1, Buffer.from(name, 'utf8')))),
+)
+
+// A 1×1 transparent PNG — enough for the parser to return real image bytes.
+const dotPng = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
 
 const apkg = zipSync({
-  'collection.anki21b': new Uint8Array(readFileSync(zstPath)),
-  media: new TextEncoder().encode('{}'),
+  'collection.anki21b': zstd(sqliteBytes),
+  media: zstd(mediaEntries),
+  0: zstd(dotPng),
+  1: zstd(Buffer.from('ID3 fake mp3 bytes')),
 })
 
 const outPath = fileURLToPath(new URL('./synthetic-modern.apkg', import.meta.url))

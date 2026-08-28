@@ -27,6 +27,7 @@ const parseResult: ParseResult = {
       ],
     },
   ],
+  media: [],
 }
 
 function renderImport() {

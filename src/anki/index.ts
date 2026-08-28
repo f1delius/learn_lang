@@ -3,7 +3,7 @@ import type { ParseResult } from './parseApkg'
 import type { ApkgWorkerApi } from './worker'
 
 export { parseApkg } from './parseApkg'
-export type { ParseResult, ParsedDeck, ParsedNote } from './parseApkg'
+export type { MediaFile, ParseResult, ParsedDeck, ParsedNote } from './parseApkg'
 
 /**
  * Parse an `.apkg` off the main thread. Spins up a one-shot module worker,

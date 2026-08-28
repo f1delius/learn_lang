@@ -1,10 +1,11 @@
 import { nanoid } from 'nanoid'
-import type { ParsedDeck } from '../anki'
+import type { MediaFile, ParsedDeck } from '../anki'
 import {
   db,
   type Card,
   type DeckMapping,
   type Direction,
+  type MediaBlob,
   type Note,
 } from '../db'
 import { deriveAcceptedAnswers } from '../matching'
@@ -28,6 +29,47 @@ function directionsFor(mapping: DeckMapping): Direction[] {
   return mapping.reverse ? ['fwd', 'rev'] : ['fwd']
 }
 
+const IMG_SRC = /<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi
+
+const MIME: Record<string, string> = {
+  png: 'image/png', apng: 'image/apng', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', avif: 'image/avif',
+  bmp: 'image/bmp', ico: 'image/x-icon', tif: 'image/tiff', tiff: 'image/tiff',
+}
+
+function mimeFor(name: string): string {
+  return MIME[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream'
+}
+
+/** `data:<mime>;base64,…` for an image, encoded once at import time. */
+function toDataUri(name: string, data: Uint8Array): string {
+  let bin = ''
+  for (let i = 0; i < data.length; i += 0x8000) {
+    bin += String.fromCharCode(...data.subarray(i, i + 0x8000))
+  }
+  return `data:${mimeFor(name)};base64,${btoa(bin)}`
+}
+
+/** Filenames referenced by `<img src>` across every card, URL-decoded. */
+function referencedImages(cards: Card[]): Set<string> {
+  const names = new Set<string>()
+  for (const card of cards) {
+    for (const html of [card.promptText, card.answerRaw]) {
+      IMG_SRC.lastIndex = 0
+      let m: RegExpExecArray | null
+      while ((m = IMG_SRC.exec(html))) {
+        const src = m[1].trim()
+        try {
+          names.add(decodeURIComponent(src))
+        } catch {
+          names.add(src)
+        }
+      }
+    }
+  }
+  return names
+}
+
 function cardText(fields: string[], mapping: DeckMapping, direction: Direction) {
   const promptIdx =
     direction === 'fwd' ? mapping.promptFields : mapping.answerFields
@@ -49,8 +91,10 @@ export async function persistParsedDeck(
   sourceHash: string,
   parsed: ParsedDeck,
   mapping: DeckMapping,
+  media: MediaFile[] = [],
 ): Promise<DeckPersistResult> {
-  return db.transaction('rw', [db.meta, db.deck, db.note, db.card], async () => {
+  const tables = [db.meta, db.deck, db.note, db.card, db.mediaBlob]
+  return db.transaction('rw', tables, async () => {
     const now = Date.now()
     const deviceId = (await db.meta.get('singleton'))?.deviceId ?? 'unknown'
 
@@ -147,6 +191,19 @@ export async function persistParsedDeck(
     }
     await db.note.bulkPut(noteRows)
     await db.card.bulkPut(cardRows)
+
+    // Store (only) the images these cards reference, replacing any from a prior
+    // import of this deck. CardHtml swaps them into the HTML at review time.
+    const referenced = referencedImages(cardRows)
+    await db.mediaBlob.where('deckId').equals(deckId).delete()
+    const mediaRows: MediaBlob[] = media
+      .filter((m) => referenced.has(m.name))
+      .map((m) => ({
+        deckId,
+        filename: m.name,
+        dataUri: toDataUri(m.name, m.data),
+      }))
+    if (mediaRows.length > 0) await db.mediaBlob.bulkPut(mediaRows)
 
     return {
       deckId,

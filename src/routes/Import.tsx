@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { parseApkgInWorker } from '../anki'
-import type { ParsedDeck } from '../anki'
+import type { MediaFile, ParsedDeck } from '../anki'
 import { db, type DeckMapping } from '../db'
 import { FieldMapping } from '../import/FieldMapping'
 import { persistParsedDeck, type DeckPersistResult } from '../import/persist'
@@ -23,6 +23,8 @@ interface State {
   refresh: Mappable[]
   fresh: ParsedDeck[]
   mappings: DeckMapping[]
+  /** Collection-wide images; `persistParsedDeck` keeps the ones each deck uses. */
+  media: MediaFile[]
   clozeSkipped: number
   results: DeckPersistResult[]
 }
@@ -35,6 +37,7 @@ const INITIAL: State = {
   refresh: [],
   fresh: [],
   mappings: [],
+  media: [],
   clozeSkipped: 0,
   results: [],
 }
@@ -48,15 +51,18 @@ export function Import() {
     refresh: Mappable[],
     fresh: ParsedDeck[],
     mappings: DeckMapping[],
+    media: MediaFile[],
     clozeSkipped: number,
   ) => {
     setState((prev) => ({ ...prev, stage: 'saving' }))
     const results: DeckPersistResult[] = []
     for (const item of refresh) {
-      results.push(await persistParsedDeck(sourceHash, item.parsed, item.mapping!))
+      results.push(
+        await persistParsedDeck(sourceHash, item.parsed, item.mapping!, media),
+      )
     }
     for (let i = 0; i < fresh.length; i++) {
-      results.push(await persistParsedDeck(sourceHash, fresh[i], mappings[i]))
+      results.push(await persistParsedDeck(sourceHash, fresh[i], mappings[i], media))
     }
     setState((prev) => ({ ...prev, stage: 'done', results, clozeSkipped }))
   }
@@ -79,7 +85,7 @@ export function Import() {
       return
     }
 
-    const { sourceHash, decks } = parsed
+    const { sourceHash, decks, media } = parsed
     const clozeSkipped = decks.filter((d) => d.isCloze).length
     const usable = decks.filter((d) => !d.isCloze)
 
@@ -95,10 +101,10 @@ export function Import() {
     }
 
     if (fresh.length === 0) {
-      setState({ ...INITIAL, stage: 'saving', sourceHash, refresh, clozeSkipped })
-      void runSave(sourceHash, refresh, [], [], clozeSkipped)
+      setState({ ...INITIAL, stage: 'saving', sourceHash, refresh, media, clozeSkipped })
+      void runSave(sourceHash, refresh, [], [], media, clozeSkipped)
     } else {
-      setState({ ...INITIAL, stage: 'mapping', sourceHash, refresh, fresh, clozeSkipped })
+      setState({ ...INITIAL, stage: 'mapping', sourceHash, refresh, fresh, media, clozeSkipped })
     }
   }
 
@@ -106,7 +112,14 @@ export function Import() {
     const mappings = [...state.mappings, mapping]
     setState((prev) => ({ ...prev, mappings }))
     if (mappings.length === state.fresh.length) {
-      void runSave(state.sourceHash, state.refresh, state.fresh, mappings, state.clozeSkipped)
+      void runSave(
+        state.sourceHash,
+        state.refresh,
+        state.fresh,
+        mappings,
+        state.media,
+        state.clozeSkipped,
+      )
     }
   }
 

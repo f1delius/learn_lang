@@ -29,7 +29,7 @@ const cardRow: Card = {
 async function reset(): Promise<void> {
   await db.transaction(
     'rw',
-    [db.deck, db.note, db.card, db.reviewLog, db.scheduler, db.settings],
+    [db.deck, db.note, db.card, db.reviewLog, db.scheduler, db.settings, db.mediaBlob],
     async () => {
       await Promise.all([
         db.deck.clear(),
@@ -37,6 +37,7 @@ async function reset(): Promise<void> {
         db.card.clear(),
         db.reviewLog.clear(),
         db.scheduler.clear(),
+        db.mediaBlob.clear(),
       ])
       await db.settings.put({ id: 'singleton', ...DEFAULT_SETTINGS })
     },
@@ -69,6 +70,23 @@ describe('exportBackup / parseBackup', () => {
 
   it('rejects junk', () => {
     expect(() => parseBackup({ nope: true })).toThrow()
+  })
+
+  it('carries media blobs through a replace round-trip', async () => {
+    await db.deck.add(deckRow)
+    await db.mediaBlob.put({
+      deckId: 'd1',
+      filename: 'cat.png',
+      dataUri: 'data:image/png;base64,AAAA',
+    })
+    const file = await exportBackup()
+
+    await reset()
+    await importBackup(parseBackup(JSON.parse(JSON.stringify(file))), 'replace')
+
+    expect(await db.mediaBlob.get(['d1', 'cat.png'])).toMatchObject({
+      dataUri: 'data:image/png;base64,AAAA',
+    })
   })
 })
 

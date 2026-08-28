@@ -2,16 +2,21 @@ import { decompress } from 'fzstd'
 import type { ParsedDeck } from './groupNotes'
 import { sha256Hex } from './hash'
 import { adaptLegacy } from './legacyAdapter'
+import { extractMedia, type MediaFile } from './media'
 import { openSqlite, type SqliteDb } from './sqlite'
 import { unzipApkg } from './unzip'
 import { adaptV18 } from './v18Adapter'
 
 export type { ParsedDeck, ParsedNote } from './groupNotes'
+export type { MediaFile } from './media'
 
 export interface ParseResult {
   /** SHA-256 of the file bytes — a deck's `sourceHash` for re-import detection. */
   sourceHash: string
   decks: ParsedDeck[]
+  /** Image files referenced by cards, extracted from the archive (B2). Audio is
+   * left in the archive for E2. */
+  media: MediaFile[]
 }
 
 // Legacy schema-v11 collections, newest first. `.anki2` is often only a stub
@@ -33,22 +38,27 @@ export async function parseApkg(
   const sourceHash = await sha256Hex(bytes)
 
   const legacyName = LEGACY_DB_NAMES.find((name) => files[name])
+  const modern = !legacyName && !!files[MODERN_DB_NAME]
 
-  let db: SqliteDb
+  let dbBytes: Uint8Array
   let adapt: (db: SqliteDb) => ParsedDeck[]
   if (legacyName) {
-    db = await openSqlite(files[legacyName], opts)
+    dbBytes = files[legacyName]
     adapt = adaptLegacy
-  } else if (files[MODERN_DB_NAME]) {
-    db = await openSqlite(decompress(files[MODERN_DB_NAME]), opts)
+  } else if (modern) {
+    dbBytes = decompress(files[MODERN_DB_NAME])
     adapt = adaptV18
   } else {
     throw new Error('No Anki collection database found in this .apkg file.')
   }
 
+  const db = await openSqlite(dbBytes, opts)
+  let decks: ParsedDeck[]
   try {
-    return { sourceHash, decks: adapt(db) }
+    decks = adapt(db)
   } finally {
     db.close()
   }
+
+  return { sourceHash, decks, media: extractMedia(bytes, files.media, modern) }
 }

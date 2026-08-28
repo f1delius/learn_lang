@@ -14,6 +14,11 @@ const Sync = lazy(() =>
   import('./routes/Sync').then((m) => ({ default: m.Sync })),
 )
 
+// The bundled starter decks are ~50 kB of JSON — only loaded when visited.
+const Starter = lazy(() =>
+  import('./routes/Starter').then((m) => ({ default: m.Starter })),
+)
+
 export default function App() {
   return (
     <HashRouter>
@@ -22,6 +27,14 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="import" element={<Import />} />
+          <Route
+            path="starter"
+            element={
+              <Suspense fallback={<p className="text-[var(--text-dim)]">Loading…</p>}>
+                <Starter />
+              </Suspense>
+            }
+          />
           <Route path="study/:deckId" element={<Study />} />
           <Route path="stats" element={<StatsPage />} />
           <Route

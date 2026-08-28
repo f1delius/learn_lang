@@ -26,7 +26,7 @@ it is doing, then work only within that phase's scope.
 | C1 | Sync protocol + merge logic | ✅ done |
 | C2 | WebRTC transport via `trystero` + QR pairing | ✅ done (2-device WebRTC test pending) |
 | C3 | Pure QR/paste SDP fallback transport | ✅ done (2-device WiFi test pending) |
-| D1 | Bundled JP kana/radical/kanji decks + starter screen | ⬜ not started |
+| D1 | Bundled JP kana/radical/kanji decks + starter screen | ✅ done |
 | D2 | Dictionary lookup (JMdict + KANJIDIC2) | ⬜ not started |
 | D3 | Furigana rendering + `wanakana` IME input | ⬜ not started |
 | D4 | TTS pronunciation | ⬜ not started |

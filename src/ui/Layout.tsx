@@ -30,6 +30,9 @@ export function Layout() {
           <NavLink to="/import" className={linkClass}>
             Import
           </NavLink>
+          <NavLink to="/starter" className={linkClass}>
+            Starter
+          </NavLink>
           <NavLink to="/stats" className={linkClass}>
             Stats
           </NavLink>

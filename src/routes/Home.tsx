@@ -31,6 +31,10 @@ export function Home() {
           <Link to="/import" className="text-[var(--accent)] underline">
             Import a deck
           </Link>{' '}
+          or add{' '}
+          <Link to="/starter" className="text-[var(--accent)] underline">
+            starter content
+          </Link>{' '}
           to get started.
         </p>
       )}

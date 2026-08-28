@@ -1,0 +1,730 @@
+[
+  {
+    "prompt": "ア",
+    "answer": "a",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "イ",
+    "answer": "i",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ウ",
+    "answer": "u",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "エ",
+    "answer": "e",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "オ",
+    "answer": "o",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "カ",
+    "answer": "ka",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "キ",
+    "answer": "ki",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ク",
+    "answer": "ku",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ケ",
+    "answer": "ke",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "コ",
+    "answer": "ko",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "サ",
+    "answer": "sa",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "シ",
+    "answer": "shi; si",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ス",
+    "answer": "su",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "セ",
+    "answer": "se",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ソ",
+    "answer": "so",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "タ",
+    "answer": "ta",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "チ",
+    "answer": "chi; ti",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ツ",
+    "answer": "tsu; tu",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "テ",
+    "answer": "te",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ト",
+    "answer": "to",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ナ",
+    "answer": "na",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ニ",
+    "answer": "ni",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヌ",
+    "answer": "nu",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ネ",
+    "answer": "ne",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ノ",
+    "answer": "no",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ハ",
+    "answer": "ha",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヒ",
+    "answer": "hi",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "フ",
+    "answer": "fu; hu",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヘ",
+    "answer": "he",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ホ",
+    "answer": "ho",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "マ",
+    "answer": "ma",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ミ",
+    "answer": "mi",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ム",
+    "answer": "mu",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "メ",
+    "answer": "me",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "モ",
+    "answer": "mo",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヤ",
+    "answer": "ya",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ユ",
+    "answer": "yu",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヨ",
+    "answer": "yo",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ラ",
+    "answer": "ra",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "リ",
+    "answer": "ri",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ル",
+    "answer": "ru",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "レ",
+    "answer": "re",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ロ",
+    "answer": "ro",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ワ",
+    "answer": "wa",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ヲ",
+    "answer": "wo; o",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ン",
+    "answer": "n; nn",
+    "tags": [
+      "gojuon"
+    ]
+  },
+  {
+    "prompt": "ガ",
+    "answer": "ga",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ギ",
+    "answer": "gi",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "グ",
+    "answer": "gu",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ゲ",
+    "answer": "ge",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ゴ",
+    "answer": "go",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ザ",
+    "answer": "za",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ジ",
+    "answer": "ji; zi",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ズ",
+    "answer": "zu",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ゼ",
+    "answer": "ze",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ゾ",
+    "answer": "zo",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ダ",
+    "answer": "da",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ヂ",
+    "answer": "ji; di",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ヅ",
+    "answer": "zu; du",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "デ",
+    "answer": "de",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ド",
+    "answer": "do",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "バ",
+    "answer": "ba",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ビ",
+    "answer": "bi",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ブ",
+    "answer": "bu",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ベ",
+    "answer": "be",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "ボ",
+    "answer": "bo",
+    "tags": [
+      "dakuten"
+    ]
+  },
+  {
+    "prompt": "パ",
+    "answer": "pa",
+    "tags": [
+      "handakuten"
+    ]
+  },
+  {
+    "prompt": "ピ",
+    "answer": "pi",
+    "tags": [
+      "handakuten"
+    ]
+  },
+  {
+    "prompt": "プ",
+    "answer": "pu",
+    "tags": [
+      "handakuten"
+    ]
+  },
+  {
+    "prompt": "ペ",
+    "answer": "pe",
+    "tags": [
+      "handakuten"
+    ]
+  },
+  {
+    "prompt": "ポ",
+    "answer": "po",
+    "tags": [
+      "handakuten"
+    ]
+  },
+  {
+    "prompt": "キャ",
+    "answer": "kya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "キュ",
+    "answer": "kyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "キョ",
+    "answer": "kyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "シャ",
+    "answer": "sha; sya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "シュ",
+    "answer": "shu; syu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ショ",
+    "answer": "sho; syo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "チャ",
+    "answer": "cha; tya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "チュ",
+    "answer": "chu; tyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "チョ",
+    "answer": "cho; tyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ニャ",
+    "answer": "nya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ニュ",
+    "answer": "nyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ニョ",
+    "answer": "nyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ヒャ",
+    "answer": "hya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ヒュ",
+    "answer": "hyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ヒョ",
+    "answer": "hyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ミャ",
+    "answer": "mya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ミュ",
+    "answer": "myu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ミョ",
+    "answer": "myo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "リャ",
+    "answer": "rya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "リュ",
+    "answer": "ryu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "リョ",
+    "answer": "ryo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ギャ",
+    "answer": "gya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ギュ",
+    "answer": "gyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ギョ",
+    "answer": "gyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ジャ",
+    "answer": "ja; zya; jya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ジュ",
+    "answer": "ju; zyu; jyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ジョ",
+    "answer": "jo; zyo; jyo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ビャ",
+    "answer": "bya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ビュ",
+    "answer": "byu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ビョ",
+    "answer": "byo",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ピャ",
+    "answer": "pya",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ピュ",
+    "answer": "pyu",
+    "tags": [
+      "yoon"
+    ]
+  },
+  {
+    "prompt": "ピョ",
+    "answer": "pyo",
+    "tags": [
+      "yoon"
+    ]
+  }
+]

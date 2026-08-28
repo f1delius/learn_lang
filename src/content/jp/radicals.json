@@ -1,0 +1,1714 @@
+[
+  {
+    "prompt": "一",
+    "answer": "one",
+    "tags": [
+      "kangxi",
+      "kangxi-1"
+    ]
+  },
+  {
+    "prompt": "丨",
+    "answer": "line; vertical stroke",
+    "tags": [
+      "kangxi",
+      "kangxi-2"
+    ]
+  },
+  {
+    "prompt": "丶",
+    "answer": "dot",
+    "tags": [
+      "kangxi",
+      "kangxi-3"
+    ]
+  },
+  {
+    "prompt": "丿",
+    "answer": "slash; bend",
+    "tags": [
+      "kangxi",
+      "kangxi-4"
+    ]
+  },
+  {
+    "prompt": "乙",
+    "answer": "second; fishhook",
+    "tags": [
+      "kangxi",
+      "kangxi-5"
+    ]
+  },
+  {
+    "prompt": "亅",
+    "answer": "hook",
+    "tags": [
+      "kangxi",
+      "kangxi-6"
+    ]
+  },
+  {
+    "prompt": "二",
+    "answer": "two",
+    "tags": [
+      "kangxi",
+      "kangxi-7"
+    ]
+  },
+  {
+    "prompt": "亠",
+    "answer": "lid",
+    "tags": [
+      "kangxi",
+      "kangxi-8"
+    ]
+  },
+  {
+    "prompt": "人",
+    "answer": "person",
+    "tags": [
+      "kangxi",
+      "kangxi-9"
+    ]
+  },
+  {
+    "prompt": "儿",
+    "answer": "legs",
+    "tags": [
+      "kangxi",
+      "kangxi-10"
+    ]
+  },
+  {
+    "prompt": "入",
+    "answer": "enter",
+    "tags": [
+      "kangxi",
+      "kangxi-11"
+    ]
+  },
+  {
+    "prompt": "八",
+    "answer": "eight",
+    "tags": [
+      "kangxi",
+      "kangxi-12"
+    ]
+  },
+  {
+    "prompt": "冂",
+    "answer": "down box",
+    "tags": [
+      "kangxi",
+      "kangxi-13"
+    ]
+  },
+  {
+    "prompt": "冖",
+    "answer": "cover",
+    "tags": [
+      "kangxi",
+      "kangxi-14"
+    ]
+  },
+  {
+    "prompt": "冫",
+    "answer": "ice",
+    "tags": [
+      "kangxi",
+      "kangxi-15"
+    ]
+  },
+  {
+    "prompt": "几",
+    "answer": "table",
+    "tags": [
+      "kangxi",
+      "kangxi-16"
+    ]
+  },
+  {
+    "prompt": "凵",
+    "answer": "open box",
+    "tags": [
+      "kangxi",
+      "kangxi-17"
+    ]
+  },
+  {
+    "prompt": "刀",
+    "answer": "knife",
+    "tags": [
+      "kangxi",
+      "kangxi-18"
+    ]
+  },
+  {
+    "prompt": "力",
+    "answer": "power; strength",
+    "tags": [
+      "kangxi",
+      "kangxi-19"
+    ]
+  },
+  {
+    "prompt": "勹",
+    "answer": "wrap",
+    "tags": [
+      "kangxi",
+      "kangxi-20"
+    ]
+  },
+  {
+    "prompt": "匕",
+    "answer": "spoon",
+    "tags": [
+      "kangxi",
+      "kangxi-21"
+    ]
+  },
+  {
+    "prompt": "匚",
+    "answer": "right open box",
+    "tags": [
+      "kangxi",
+      "kangxi-22"
+    ]
+  },
+  {
+    "prompt": "匸",
+    "answer": "hiding enclosure",
+    "tags": [
+      "kangxi",
+      "kangxi-23"
+    ]
+  },
+  {
+    "prompt": "十",
+    "answer": "ten",
+    "tags": [
+      "kangxi",
+      "kangxi-24"
+    ]
+  },
+  {
+    "prompt": "卜",
+    "answer": "divination",
+    "tags": [
+      "kangxi",
+      "kangxi-25"
+    ]
+  },
+  {
+    "prompt": "卩",
+    "answer": "seal",
+    "tags": [
+      "kangxi",
+      "kangxi-26"
+    ]
+  },
+  {
+    "prompt": "厂",
+    "answer": "cliff",
+    "tags": [
+      "kangxi",
+      "kangxi-27"
+    ]
+  },
+  {
+    "prompt": "厶",
+    "answer": "private",
+    "tags": [
+      "kangxi",
+      "kangxi-28"
+    ]
+  },
+  {
+    "prompt": "又",
+    "answer": "again; right hand",
+    "tags": [
+      "kangxi",
+      "kangxi-29"
+    ]
+  },
+  {
+    "prompt": "口",
+    "answer": "mouth",
+    "tags": [
+      "kangxi",
+      "kangxi-30"
+    ]
+  },
+  {
+    "prompt": "囗",
+    "answer": "enclosure",
+    "tags": [
+      "kangxi",
+      "kangxi-31"
+    ]
+  },
+  {
+    "prompt": "土",
+    "answer": "earth; soil",
+    "tags": [
+      "kangxi",
+      "kangxi-32"
+    ]
+  },
+  {
+    "prompt": "士",
+    "answer": "scholar; knight",
+    "tags": [
+      "kangxi",
+      "kangxi-33"
+    ]
+  },
+  {
+    "prompt": "夂",
+    "answer": "go",
+    "tags": [
+      "kangxi",
+      "kangxi-34"
+    ]
+  },
+  {
+    "prompt": "夊",
+    "answer": "go slowly",
+    "tags": [
+      "kangxi",
+      "kangxi-35"
+    ]
+  },
+  {
+    "prompt": "夕",
+    "answer": "evening",
+    "tags": [
+      "kangxi",
+      "kangxi-36"
+    ]
+  },
+  {
+    "prompt": "大",
+    "answer": "big",
+    "tags": [
+      "kangxi",
+      "kangxi-37"
+    ]
+  },
+  {
+    "prompt": "女",
+    "answer": "woman",
+    "tags": [
+      "kangxi",
+      "kangxi-38"
+    ]
+  },
+  {
+    "prompt": "子",
+    "answer": "child",
+    "tags": [
+      "kangxi",
+      "kangxi-39"
+    ]
+  },
+  {
+    "prompt": "宀",
+    "answer": "roof",
+    "tags": [
+      "kangxi",
+      "kangxi-40"
+    ]
+  },
+  {
+    "prompt": "寸",
+    "answer": "inch; thumb",
+    "tags": [
+      "kangxi",
+      "kangxi-41"
+    ]
+  },
+  {
+    "prompt": "小",
+    "answer": "small",
+    "tags": [
+      "kangxi",
+      "kangxi-42"
+    ]
+  },
+  {
+    "prompt": "尢",
+    "answer": "lame",
+    "tags": [
+      "kangxi",
+      "kangxi-43"
+    ]
+  },
+  {
+    "prompt": "尸",
+    "answer": "corpse",
+    "tags": [
+      "kangxi",
+      "kangxi-44"
+    ]
+  },
+  {
+    "prompt": "屮",
+    "answer": "sprout",
+    "tags": [
+      "kangxi",
+      "kangxi-45"
+    ]
+  },
+  {
+    "prompt": "山",
+    "answer": "mountain",
+    "tags": [
+      "kangxi",
+      "kangxi-46"
+    ]
+  },
+  {
+    "prompt": "巛",
+    "answer": "river",
+    "tags": [
+      "kangxi",
+      "kangxi-47"
+    ]
+  },
+  {
+    "prompt": "工",
+    "answer": "work",
+    "tags": [
+      "kangxi",
+      "kangxi-48"
+    ]
+  },
+  {
+    "prompt": "己",
+    "answer": "oneself",
+    "tags": [
+      "kangxi",
+      "kangxi-49"
+    ]
+  },
+  {
+    "prompt": "巾",
+    "answer": "turban; cloth",
+    "tags": [
+      "kangxi",
+      "kangxi-50"
+    ]
+  },
+  {
+    "prompt": "干",
+    "answer": "dry; shield",
+    "tags": [
+      "kangxi",
+      "kangxi-51"
+    ]
+  },
+  {
+    "prompt": "幺",
+    "answer": "short thread",
+    "tags": [
+      "kangxi",
+      "kangxi-52"
+    ]
+  },
+  {
+    "prompt": "广",
+    "answer": "dotted cliff; lean-to",
+    "tags": [
+      "kangxi",
+      "kangxi-53"
+    ]
+  },
+  {
+    "prompt": "廴",
+    "answer": "long stride",
+    "tags": [
+      "kangxi",
+      "kangxi-54"
+    ]
+  },
+  {
+    "prompt": "廾",
+    "answer": "two hands",
+    "tags": [
+      "kangxi",
+      "kangxi-55"
+    ]
+  },
+  {
+    "prompt": "弋",
+    "answer": "shoot; dart",
+    "tags": [
+      "kangxi",
+      "kangxi-56"
+    ]
+  },
+  {
+    "prompt": "弓",
+    "answer": "bow",
+    "tags": [
+      "kangxi",
+      "kangxi-57"
+    ]
+  },
+  {
+    "prompt": "彐",
+    "answer": "snout; pig snout",
+    "tags": [
+      "kangxi",
+      "kangxi-58"
+    ]
+  },
+  {
+    "prompt": "彡",
+    "answer": "bristle; hair",
+    "tags": [
+      "kangxi",
+      "kangxi-59"
+    ]
+  },
+  {
+    "prompt": "彳",
+    "answer": "step",
+    "tags": [
+      "kangxi",
+      "kangxi-60"
+    ]
+  },
+  {
+    "prompt": "心",
+    "answer": "heart",
+    "tags": [
+      "kangxi",
+      "kangxi-61"
+    ]
+  },
+  {
+    "prompt": "戈",
+    "answer": "halberd; spear",
+    "tags": [
+      "kangxi",
+      "kangxi-62"
+    ]
+  },
+  {
+    "prompt": "戶",
+    "answer": "door",
+    "tags": [
+      "kangxi",
+      "kangxi-63"
+    ]
+  },
+  {
+    "prompt": "手",
+    "answer": "hand",
+    "tags": [
+      "kangxi",
+      "kangxi-64"
+    ]
+  },
+  {
+    "prompt": "支",
+    "answer": "branch",
+    "tags": [
+      "kangxi",
+      "kangxi-65"
+    ]
+  },
+  {
+    "prompt": "攴",
+    "answer": "rap; strike",
+    "tags": [
+      "kangxi",
+      "kangxi-66"
+    ]
+  },
+  {
+    "prompt": "文",
+    "answer": "script; literature",
+    "tags": [
+      "kangxi",
+      "kangxi-67"
+    ]
+  },
+  {
+    "prompt": "斗",
+    "answer": "dipper; peck",
+    "tags": [
+      "kangxi",
+      "kangxi-68"
+    ]
+  },
+  {
+    "prompt": "斤",
+    "answer": "axe",
+    "tags": [
+      "kangxi",
+      "kangxi-69"
+    ]
+  },
+  {
+    "prompt": "方",
+    "answer": "square; direction",
+    "tags": [
+      "kangxi",
+      "kangxi-70"
+    ]
+  },
+  {
+    "prompt": "无",
+    "answer": "not",
+    "tags": [
+      "kangxi",
+      "kangxi-71"
+    ]
+  },
+  {
+    "prompt": "日",
+    "answer": "sun; day",
+    "tags": [
+      "kangxi",
+      "kangxi-72"
+    ]
+  },
+  {
+    "prompt": "曰",
+    "answer": "say",
+    "tags": [
+      "kangxi",
+      "kangxi-73"
+    ]
+  },
+  {
+    "prompt": "月",
+    "answer": "moon",
+    "tags": [
+      "kangxi",
+      "kangxi-74"
+    ]
+  },
+  {
+    "prompt": "木",
+    "answer": "tree; wood",
+    "tags": [
+      "kangxi",
+      "kangxi-75"
+    ]
+  },
+  {
+    "prompt": "欠",
+    "answer": "lack; yawn",
+    "tags": [
+      "kangxi",
+      "kangxi-76"
+    ]
+  },
+  {
+    "prompt": "止",
+    "answer": "stop",
+    "tags": [
+      "kangxi",
+      "kangxi-77"
+    ]
+  },
+  {
+    "prompt": "歹",
+    "answer": "death; bad",
+    "tags": [
+      "kangxi",
+      "kangxi-78"
+    ]
+  },
+  {
+    "prompt": "殳",
+    "answer": "weapon; lance",
+    "tags": [
+      "kangxi",
+      "kangxi-79"
+    ]
+  },
+  {
+    "prompt": "毋",
+    "answer": "do not",
+    "tags": [
+      "kangxi",
+      "kangxi-80"
+    ]
+  },
+  {
+    "prompt": "比",
+    "answer": "compare",
+    "tags": [
+      "kangxi",
+      "kangxi-81"
+    ]
+  },
+  {
+    "prompt": "毛",
+    "answer": "fur; hair",
+    "tags": [
+      "kangxi",
+      "kangxi-82"
+    ]
+  },
+  {
+    "prompt": "氏",
+    "answer": "clan",
+    "tags": [
+      "kangxi",
+      "kangxi-83"
+    ]
+  },
+  {
+    "prompt": "气",
+    "answer": "steam; air",
+    "tags": [
+      "kangxi",
+      "kangxi-84"
+    ]
+  },
+  {
+    "prompt": "水",
+    "answer": "water",
+    "tags": [
+      "kangxi",
+      "kangxi-85"
+    ]
+  },
+  {
+    "prompt": "火",
+    "answer": "fire",
+    "tags": [
+      "kangxi",
+      "kangxi-86"
+    ]
+  },
+  {
+    "prompt": "爪",
+    "answer": "claw",
+    "tags": [
+      "kangxi",
+      "kangxi-87"
+    ]
+  },
+  {
+    "prompt": "父",
+    "answer": "father",
+    "tags": [
+      "kangxi",
+      "kangxi-88"
+    ]
+  },
+  {
+    "prompt": "爻",
+    "answer": "mix; trigram lines",
+    "tags": [
+      "kangxi",
+      "kangxi-89"
+    ]
+  },
+  {
+    "prompt": "爿",
+    "answer": "half tree trunk; bed",
+    "tags": [
+      "kangxi",
+      "kangxi-90"
+    ]
+  },
+  {
+    "prompt": "片",
+    "answer": "slice",
+    "tags": [
+      "kangxi",
+      "kangxi-91"
+    ]
+  },
+  {
+    "prompt": "牙",
+    "answer": "fang",
+    "tags": [
+      "kangxi",
+      "kangxi-92"
+    ]
+  },
+  {
+    "prompt": "牛",
+    "answer": "cow; ox",
+    "tags": [
+      "kangxi",
+      "kangxi-93"
+    ]
+  },
+  {
+    "prompt": "犬",
+    "answer": "dog",
+    "tags": [
+      "kangxi",
+      "kangxi-94"
+    ]
+  },
+  {
+    "prompt": "玄",
+    "answer": "profound; dark",
+    "tags": [
+      "kangxi",
+      "kangxi-95"
+    ]
+  },
+  {
+    "prompt": "玉",
+    "answer": "jade; king",
+    "tags": [
+      "kangxi",
+      "kangxi-96"
+    ]
+  },
+  {
+    "prompt": "瓜",
+    "answer": "melon",
+    "tags": [
+      "kangxi",
+      "kangxi-97"
+    ]
+  },
+  {
+    "prompt": "瓦",
+    "answer": "tile",
+    "tags": [
+      "kangxi",
+      "kangxi-98"
+    ]
+  },
+  {
+    "prompt": "甘",
+    "answer": "sweet",
+    "tags": [
+      "kangxi",
+      "kangxi-99"
+    ]
+  },
+  {
+    "prompt": "生",
+    "answer": "life; birth",
+    "tags": [
+      "kangxi",
+      "kangxi-100"
+    ]
+  },
+  {
+    "prompt": "用",
+    "answer": "use",
+    "tags": [
+      "kangxi",
+      "kangxi-101"
+    ]
+  },
+  {
+    "prompt": "田",
+    "answer": "field",
+    "tags": [
+      "kangxi",
+      "kangxi-102"
+    ]
+  },
+  {
+    "prompt": "疋",
+    "answer": "bolt of cloth",
+    "tags": [
+      "kangxi",
+      "kangxi-103"
+    ]
+  },
+  {
+    "prompt": "疒",
+    "answer": "sickness",
+    "tags": [
+      "kangxi",
+      "kangxi-104"
+    ]
+  },
+  {
+    "prompt": "癶",
+    "answer": "dotted tent; footsteps",
+    "tags": [
+      "kangxi",
+      "kangxi-105"
+    ]
+  },
+  {
+    "prompt": "白",
+    "answer": "white",
+    "tags": [
+      "kangxi",
+      "kangxi-106"
+    ]
+  },
+  {
+    "prompt": "皮",
+    "answer": "skin",
+    "tags": [
+      "kangxi",
+      "kangxi-107"
+    ]
+  },
+  {
+    "prompt": "皿",
+    "answer": "dish",
+    "tags": [
+      "kangxi",
+      "kangxi-108"
+    ]
+  },
+  {
+    "prompt": "目",
+    "answer": "eye",
+    "tags": [
+      "kangxi",
+      "kangxi-109"
+    ]
+  },
+  {
+    "prompt": "矛",
+    "answer": "spear; lance",
+    "tags": [
+      "kangxi",
+      "kangxi-110"
+    ]
+  },
+  {
+    "prompt": "矢",
+    "answer": "arrow",
+    "tags": [
+      "kangxi",
+      "kangxi-111"
+    ]
+  },
+  {
+    "prompt": "石",
+    "answer": "stone",
+    "tags": [
+      "kangxi",
+      "kangxi-112"
+    ]
+  },
+  {
+    "prompt": "示",
+    "answer": "spirit; altar",
+    "tags": [
+      "kangxi",
+      "kangxi-113"
+    ]
+  },
+  {
+    "prompt": "禸",
+    "answer": "track",
+    "tags": [
+      "kangxi",
+      "kangxi-114"
+    ]
+  },
+  {
+    "prompt": "禾",
+    "answer": "grain",
+    "tags": [
+      "kangxi",
+      "kangxi-115"
+    ]
+  },
+  {
+    "prompt": "穴",
+    "answer": "cave; hole",
+    "tags": [
+      "kangxi",
+      "kangxi-116"
+    ]
+  },
+  {
+    "prompt": "立",
+    "answer": "stand",
+    "tags": [
+      "kangxi",
+      "kangxi-117"
+    ]
+  },
+  {
+    "prompt": "竹",
+    "answer": "bamboo",
+    "tags": [
+      "kangxi",
+      "kangxi-118"
+    ]
+  },
+  {
+    "prompt": "米",
+    "answer": "rice",
+    "tags": [
+      "kangxi",
+      "kangxi-119"
+    ]
+  },
+  {
+    "prompt": "糸",
+    "answer": "silk; thread",
+    "tags": [
+      "kangxi",
+      "kangxi-120"
+    ]
+  },
+  {
+    "prompt": "缶",
+    "answer": "jar",
+    "tags": [
+      "kangxi",
+      "kangxi-121"
+    ]
+  },
+  {
+    "prompt": "网",
+    "answer": "net",
+    "tags": [
+      "kangxi",
+      "kangxi-122"
+    ]
+  },
+  {
+    "prompt": "羊",
+    "answer": "sheep",
+    "tags": [
+      "kangxi",
+      "kangxi-123"
+    ]
+  },
+  {
+    "prompt": "羽",
+    "answer": "feather; wing",
+    "tags": [
+      "kangxi",
+      "kangxi-124"
+    ]
+  },
+  {
+    "prompt": "老",
+    "answer": "old",
+    "tags": [
+      "kangxi",
+      "kangxi-125"
+    ]
+  },
+  {
+    "prompt": "而",
+    "answer": "and; beard",
+    "tags": [
+      "kangxi",
+      "kangxi-126"
+    ]
+  },
+  {
+    "prompt": "耒",
+    "answer": "plow",
+    "tags": [
+      "kangxi",
+      "kangxi-127"
+    ]
+  },
+  {
+    "prompt": "耳",
+    "answer": "ear",
+    "tags": [
+      "kangxi",
+      "kangxi-128"
+    ]
+  },
+  {
+    "prompt": "聿",
+    "answer": "brush",
+    "tags": [
+      "kangxi",
+      "kangxi-129"
+    ]
+  },
+  {
+    "prompt": "肉",
+    "answer": "meat; flesh",
+    "tags": [
+      "kangxi",
+      "kangxi-130"
+    ]
+  },
+  {
+    "prompt": "臣",
+    "answer": "minister; official",
+    "tags": [
+      "kangxi",
+      "kangxi-131"
+    ]
+  },
+  {
+    "prompt": "自",
+    "answer": "self",
+    "tags": [
+      "kangxi",
+      "kangxi-132"
+    ]
+  },
+  {
+    "prompt": "至",
+    "answer": "arrive",
+    "tags": [
+      "kangxi",
+      "kangxi-133"
+    ]
+  },
+  {
+    "prompt": "臼",
+    "answer": "mortar",
+    "tags": [
+      "kangxi",
+      "kangxi-134"
+    ]
+  },
+  {
+    "prompt": "舌",
+    "answer": "tongue",
+    "tags": [
+      "kangxi",
+      "kangxi-135"
+    ]
+  },
+  {
+    "prompt": "舛",
+    "answer": "oppose; contrary",
+    "tags": [
+      "kangxi",
+      "kangxi-136"
+    ]
+  },
+  {
+    "prompt": "舟",
+    "answer": "boat",
+    "tags": [
+      "kangxi",
+      "kangxi-137"
+    ]
+  },
+  {
+    "prompt": "艮",
+    "answer": "stopping; limit",
+    "tags": [
+      "kangxi",
+      "kangxi-138"
+    ]
+  },
+  {
+    "prompt": "色",
+    "answer": "color",
+    "tags": [
+      "kangxi",
+      "kangxi-139"
+    ]
+  },
+  {
+    "prompt": "艸",
+    "answer": "grass",
+    "tags": [
+      "kangxi",
+      "kangxi-140"
+    ]
+  },
+  {
+    "prompt": "虍",
+    "answer": "tiger stripes",
+    "tags": [
+      "kangxi",
+      "kangxi-141"
+    ]
+  },
+  {
+    "prompt": "虫",
+    "answer": "insect",
+    "tags": [
+      "kangxi",
+      "kangxi-142"
+    ]
+  },
+  {
+    "prompt": "血",
+    "answer": "blood",
+    "tags": [
+      "kangxi",
+      "kangxi-143"
+    ]
+  },
+  {
+    "prompt": "行",
+    "answer": "walk enclosure; go",
+    "tags": [
+      "kangxi",
+      "kangxi-144"
+    ]
+  },
+  {
+    "prompt": "衣",
+    "answer": "clothes",
+    "tags": [
+      "kangxi",
+      "kangxi-145"
+    ]
+  },
+  {
+    "prompt": "襾",
+    "answer": "cover; west",
+    "tags": [
+      "kangxi",
+      "kangxi-146"
+    ]
+  },
+  {
+    "prompt": "見",
+    "answer": "see",
+    "tags": [
+      "kangxi",
+      "kangxi-147"
+    ]
+  },
+  {
+    "prompt": "角",
+    "answer": "horn",
+    "tags": [
+      "kangxi",
+      "kangxi-148"
+    ]
+  },
+  {
+    "prompt": "言",
+    "answer": "speech; words",
+    "tags": [
+      "kangxi",
+      "kangxi-149"
+    ]
+  },
+  {
+    "prompt": "谷",
+    "answer": "valley",
+    "tags": [
+      "kangxi",
+      "kangxi-150"
+    ]
+  },
+  {
+    "prompt": "豆",
+    "answer": "bean",
+    "tags": [
+      "kangxi",
+      "kangxi-151"
+    ]
+  },
+  {
+    "prompt": "豕",
+    "answer": "pig",
+    "tags": [
+      "kangxi",
+      "kangxi-152"
+    ]
+  },
+  {
+    "prompt": "豸",
+    "answer": "badger; cat-like beast",
+    "tags": [
+      "kangxi",
+      "kangxi-153"
+    ]
+  },
+  {
+    "prompt": "貝",
+    "answer": "shell; money",
+    "tags": [
+      "kangxi",
+      "kangxi-154"
+    ]
+  },
+  {
+    "prompt": "赤",
+    "answer": "red",
+    "tags": [
+      "kangxi",
+      "kangxi-155"
+    ]
+  },
+  {
+    "prompt": "走",
+    "answer": "run",
+    "tags": [
+      "kangxi",
+      "kangxi-156"
+    ]
+  },
+  {
+    "prompt": "足",
+    "answer": "foot",
+    "tags": [
+      "kangxi",
+      "kangxi-157"
+    ]
+  },
+  {
+    "prompt": "身",
+    "answer": "body",
+    "tags": [
+      "kangxi",
+      "kangxi-158"
+    ]
+  },
+  {
+    "prompt": "車",
+    "answer": "cart; car",
+    "tags": [
+      "kangxi",
+      "kangxi-159"
+    ]
+  },
+  {
+    "prompt": "辛",
+    "answer": "bitter",
+    "tags": [
+      "kangxi",
+      "kangxi-160"
+    ]
+  },
+  {
+    "prompt": "辰",
+    "answer": "morning",
+    "tags": [
+      "kangxi",
+      "kangxi-161"
+    ]
+  },
+  {
+    "prompt": "辵",
+    "answer": "walk; advance",
+    "tags": [
+      "kangxi",
+      "kangxi-162"
+    ]
+  },
+  {
+    "prompt": "邑",
+    "answer": "city",
+    "tags": [
+      "kangxi",
+      "kangxi-163"
+    ]
+  },
+  {
+    "prompt": "酉",
+    "answer": "wine; bird",
+    "tags": [
+      "kangxi",
+      "kangxi-164"
+    ]
+  },
+  {
+    "prompt": "釆",
+    "answer": "distinguish",
+    "tags": [
+      "kangxi",
+      "kangxi-165"
+    ]
+  },
+  {
+    "prompt": "里",
+    "answer": "village",
+    "tags": [
+      "kangxi",
+      "kangxi-166"
+    ]
+  },
+  {
+    "prompt": "金",
+    "answer": "metal; gold",
+    "tags": [
+      "kangxi",
+      "kangxi-167"
+    ]
+  },
+  {
+    "prompt": "長",
+    "answer": "long",
+    "tags": [
+      "kangxi",
+      "kangxi-168"
+    ]
+  },
+  {
+    "prompt": "門",
+    "answer": "gate",
+    "tags": [
+      "kangxi",
+      "kangxi-169"
+    ]
+  },
+  {
+    "prompt": "阜",
+    "answer": "mound; hill",
+    "tags": [
+      "kangxi",
+      "kangxi-170"
+    ]
+  },
+  {
+    "prompt": "隶",
+    "answer": "slave; capture",
+    "tags": [
+      "kangxi",
+      "kangxi-171"
+    ]
+  },
+  {
+    "prompt": "隹",
+    "answer": "short-tailed bird",
+    "tags": [
+      "kangxi",
+      "kangxi-172"
+    ]
+  },
+  {
+    "prompt": "雨",
+    "answer": "rain",
+    "tags": [
+      "kangxi",
+      "kangxi-173"
+    ]
+  },
+  {
+    "prompt": "靑",
+    "answer": "blue; green",
+    "tags": [
+      "kangxi",
+      "kangxi-174"
+    ]
+  },
+  {
+    "prompt": "非",
+    "answer": "wrong; not",
+    "tags": [
+      "kangxi",
+      "kangxi-175"
+    ]
+  },
+  {
+    "prompt": "面",
+    "answer": "face",
+    "tags": [
+      "kangxi",
+      "kangxi-176"
+    ]
+  },
+  {
+    "prompt": "革",
+    "answer": "leather; hide",
+    "tags": [
+      "kangxi",
+      "kangxi-177"
+    ]
+  },
+  {
+    "prompt": "韋",
+    "answer": "tanned leather",
+    "tags": [
+      "kangxi",
+      "kangxi-178"
+    ]
+  },
+  {
+    "prompt": "韭",
+    "answer": "leek",
+    "tags": [
+      "kangxi",
+      "kangxi-179"
+    ]
+  },
+  {
+    "prompt": "音",
+    "answer": "sound",
+    "tags": [
+      "kangxi",
+      "kangxi-180"
+    ]
+  },
+  {
+    "prompt": "頁",
+    "answer": "leaf; head; page",
+    "tags": [
+      "kangxi",
+      "kangxi-181"
+    ]
+  },
+  {
+    "prompt": "風",
+    "answer": "wind",
+    "tags": [
+      "kangxi",
+      "kangxi-182"
+    ]
+  },
+  {
+    "prompt": "飛",
+    "answer": "fly",
+    "tags": [
+      "kangxi",
+      "kangxi-183"
+    ]
+  },
+  {
+    "prompt": "食",
+    "answer": "eat; food",
+    "tags": [
+      "kangxi",
+      "kangxi-184"
+    ]
+  },
+  {
+    "prompt": "首",
+    "answer": "head; neck",
+    "tags": [
+      "kangxi",
+      "kangxi-185"
+    ]
+  },
+  {
+    "prompt": "香",
+    "answer": "fragrance",
+    "tags": [
+      "kangxi",
+      "kangxi-186"
+    ]
+  },
+  {
+    "prompt": "馬",
+    "answer": "horse",
+    "tags": [
+      "kangxi",
+      "kangxi-187"
+    ]
+  },
+  {
+    "prompt": "骨",
+    "answer": "bone",
+    "tags": [
+      "kangxi",
+      "kangxi-188"
+    ]
+  },
+  {
+    "prompt": "高",
+    "answer": "tall; high",
+    "tags": [
+      "kangxi",
+      "kangxi-189"
+    ]
+  },
+  {
+    "prompt": "髟",
+    "answer": "long hair",
+    "tags": [
+      "kangxi",
+      "kangxi-190"
+    ]
+  },
+  {
+    "prompt": "鬥",
+    "answer": "fight",
+    "tags": [
+      "kangxi",
+      "kangxi-191"
+    ]
+  },
+  {
+    "prompt": "鬯",
+    "answer": "sacrificial wine",
+    "tags": [
+      "kangxi",
+      "kangxi-192"
+    ]
+  },
+  {
+    "prompt": "鬲",
+    "answer": "cauldron; tripod",
+    "tags": [
+      "kangxi",
+      "kangxi-193"
+    ]
+  },
+  {
+    "prompt": "鬼",
+    "answer": "ghost; demon",
+    "tags": [
+      "kangxi",
+      "kangxi-194"
+    ]
+  },
+  {
+    "prompt": "魚",
+    "answer": "fish",
+    "tags": [
+      "kangxi",
+      "kangxi-195"
+    ]
+  },
+  {
+    "prompt": "鳥",
+    "answer": "bird",
+    "tags": [
+      "kangxi",
+      "kangxi-196"
+    ]
+  },
+  {
+    "prompt": "鹵",
+    "answer": "salt",
+    "tags": [
+      "kangxi",
+      "kangxi-197"
+    ]
+  },
+  {
+    "prompt": "鹿",
+    "answer": "deer",
+    "tags": [
+      "kangxi",
+      "kangxi-198"
+    ]
+  },
+  {
+    "prompt": "麥",
+    "answer": "wheat",
+    "tags": [
+      "kangxi",
+      "kangxi-199"
+    ]
+  },
+  {
+    "prompt": "麻",
+    "answer": "hemp",
+    "tags": [
+      "kangxi",
+      "kangxi-200"
+    ]
+  },
+  {
+    "prompt": "黃",
+    "answer": "yellow",
+    "tags": [
+      "kangxi",
+      "kangxi-201"
+    ]
+  },
+  {
+    "prompt": "黍",
+    "answer": "millet",
+    "tags": [
+      "kangxi",
+      "kangxi-202"
+    ]
+  },
+  {
+    "prompt": "黑",
+    "answer": "black",
+    "tags": [
+      "kangxi",
+      "kangxi-203"
+    ]
+  },
+  {
+    "prompt": "黹",
+    "answer": "embroidery; needlework",
+    "tags": [
+      "kangxi",
+      "kangxi-204"
+    ]
+  },
+  {
+    "prompt": "黽",
+    "answer": "frog; toad",
+    "tags": [
+      "kangxi",
+      "kangxi-205"
+    ]
+  },
+  {
+    "prompt": "鼎",
+    "answer": "tripod; cauldron",
+    "tags": [
+      "kangxi",
+      "kangxi-206"
+    ]
+  },
+  {
+    "prompt": "鼓",
+    "answer": "drum",
+    "tags": [
+      "kangxi",
+      "kangxi-207"
+    ]
+  },
+  {
+    "prompt": "鼠",
+    "answer": "rat; mouse",
+    "tags": [
+      "kangxi",
+      "kangxi-208"
+    ]
+  },
+  {
+    "prompt": "鼻",
+    "answer": "nose",
+    "tags": [
+      "kangxi",
+      "kangxi-209"
+    ]
+  },
+  {
+    "prompt": "齊",
+    "answer": "even; equal",
+    "tags": [
+      "kangxi",
+      "kangxi-210"
+    ]
+  },
+  {
+    "prompt": "齒",
+    "answer": "tooth",
+    "tags": [
+      "kangxi",
+      "kangxi-211"
+    ]
+  },
+  {
+    "prompt": "龍",
+    "answer": "dragon",
+    "tags": [
+      "kangxi",
+      "kangxi-212"
+    ]
+  },
+  {
+    "prompt": "龜",
+    "answer": "turtle",
+    "tags": [
+      "kangxi",
+      "kangxi-213"
+    ]
+  },
+  {
+    "prompt": "龠",
+    "answer": "flute",
+    "tags": [
+      "kangxi",
+      "kangxi-214"
+    ]
+  }
+]

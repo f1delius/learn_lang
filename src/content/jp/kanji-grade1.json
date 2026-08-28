@@ -1,0 +1,642 @@
+[
+  {
+    "prompt": "一",
+    "answer": "one (いち いつ ひと.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "二",
+    "answer": "two (に ふた.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "三",
+    "answer": "three (さん み.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "四",
+    "answer": "four (し よん よ.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "五",
+    "answer": "five (ご いつ.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "六",
+    "answer": "six (ろく む.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "七",
+    "answer": "seven (しち なな.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "八",
+    "answer": "eight (はち や.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "九",
+    "answer": "nine (きゅう く ここの.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "十",
+    "answer": "ten (じゅう とお)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "百",
+    "answer": "hundred (ひゃく)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "千",
+    "answer": "thousand (せん ち)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "上",
+    "answer": "above; up (じょう うえ あ.げる のぼ.る)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "下",
+    "answer": "below; down (か げ した さ.げる くだ.る)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "左",
+    "answer": "left (さ ひだり)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "右",
+    "answer": "right (う ゆう みぎ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "中",
+    "answer": "middle; inside (ちゅう なか)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "大",
+    "answer": "big (だい たい おお.きい)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "小",
+    "answer": "small (しょう ちい.さい こ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "月",
+    "answer": "moon; month (げつ がつ つき)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "日",
+    "answer": "day; sun (にち じつ ひ か)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "年",
+    "answer": "year (ねん とし)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "早",
+    "answer": "early; fast (そう はや.い)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "木",
+    "answer": "tree; wood (もく ぼく き)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "林",
+    "answer": "woods; grove (りん はやし)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "山",
+    "answer": "mountain (さん やま)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "川",
+    "answer": "river (せん かわ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "土",
+    "answer": "earth; soil (ど と つち)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "空",
+    "answer": "sky; empty (くう そら あ.く から)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "田",
+    "answer": "rice field; field (でん た)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "天",
+    "answer": "heaven; sky (てん あま)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "生",
+    "answer": "life; birth; raw (せい しょう い.きる う.まれる なま)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "花",
+    "answer": "flower (か はな)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "草",
+    "answer": "grass (そう くさ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "虫",
+    "answer": "insect (ちゅう むし)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "犬",
+    "answer": "dog (けん いぬ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "人",
+    "answer": "person (じん にん ひと)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "名",
+    "answer": "name (めい みょう な)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "女",
+    "answer": "woman (じょ にょ おんな め)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "男",
+    "answer": "man (だん なん おとこ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "子",
+    "answer": "child (し す こ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "目",
+    "answer": "eye (もく ま め)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "耳",
+    "answer": "ear (じ みみ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "口",
+    "answer": "mouth (こう く くち)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "手",
+    "answer": "hand (しゅ て)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "足",
+    "answer": "foot; leg; suffice (そく あし た.りる)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "見",
+    "answer": "see (けん み.る)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "音",
+    "answer": "sound (おん いん おと ね)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "力",
+    "answer": "power; strength (りょく りき ちから)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "気",
+    "answer": "spirit; energy (き け)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "円",
+    "answer": "circle; yen (えん まる.い)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "入",
+    "answer": "enter (にゅう い.る はい.る)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "出",
+    "answer": "exit; go out (しゅつ で.る だ.す)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "立",
+    "answer": "stand (りつ た.つ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "休",
+    "answer": "rest (きゅう やす.む)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "先",
+    "answer": "previous; ahead (せん さき)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "夕",
+    "answer": "evening (せき ゆう)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "本",
+    "answer": "book; origin; main (ほん もと)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "文",
+    "answer": "writing; sentence (ぶん もん ふみ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "字",
+    "answer": "character; letter (じ あざ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "学",
+    "answer": "study; learning (がく まな.ぶ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "校",
+    "answer": "school (こう)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "村",
+    "answer": "village (そん むら)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "町",
+    "answer": "town (ちょう まち)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "森",
+    "answer": "forest (しん もり)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "正",
+    "answer": "correct (せい しょう ただ.しい まさ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "水",
+    "answer": "water (すい みず)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "火",
+    "answer": "fire (か ひ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "玉",
+    "answer": "ball; jewel (ぎょく たま)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "王",
+    "answer": "king (おう)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "石",
+    "answer": "stone (せき こく いし)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "竹",
+    "answer": "bamboo (ちく たけ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "糸",
+    "answer": "thread (し いと)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "貝",
+    "answer": "shellfish; shell (かい)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "車",
+    "answer": "car; wheel (しゃ くるま)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "金",
+    "answer": "gold; money; metal (きん こん かね)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "雨",
+    "answer": "rain (う あめ)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "赤",
+    "answer": "red (せき あか.い)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "青",
+    "answer": "blue; green (せい あお.い)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  },
+  {
+    "prompt": "白",
+    "answer": "white (はく びゃく しろ.い しら)",
+    "tags": [
+      "grade-1",
+      "kyoiku"
+    ]
+  }
+]

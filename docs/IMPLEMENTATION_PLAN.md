@@ -12,7 +12,7 @@ it is doing, then work only within that phase's scope.
 |---|---|---|
 | A1 | Scaffold + data layer + deploy | ✅ done |
 | A2 | Anki `.apkg` parser (legacy schema) | ✅ done |
-| A3 | Import flow + field mapping + persistence | ⬜ not started |
+| A3 | Import flow + field mapping + persistence | ✅ done |
 | A4 | Answer-matching library | ⬜ not started |
 | A5 | SRS core | ⬜ not started |
 | A6 | Review session + home + settings + wire-up | ⬜ not started |

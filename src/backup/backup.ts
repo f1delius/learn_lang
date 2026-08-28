@@ -9,7 +9,7 @@ const grade = z.union([
   z.literal(4),
 ])
 
-const deckSchema = z.object({
+export const deckSchema = z.object({
   id: z.string(),
   name: z.string(),
   sourceHash: z.string(),
@@ -30,7 +30,7 @@ const deckSchema = z.object({
   deviceId: z.string(),
 })
 
-const noteSchema = z.object({
+export const noteSchema = z.object({
   id: z.string(),
   deckId: z.string(),
   ankiGuid: z.string(),
@@ -38,7 +38,7 @@ const noteSchema = z.object({
   tags: z.array(z.string()),
 })
 
-const cardSchema = z.object({
+export const cardSchema = z.object({
   id: z.string(),
   noteId: z.string(),
   deckId: z.string(),
@@ -48,7 +48,7 @@ const cardSchema = z.object({
   acceptedAnswers: z.array(z.string()),
 })
 
-const reviewLogSchema = z.object({
+export const reviewLogSchema = z.object({
   id: z.string(),
   cardId: z.string(),
   deckId: z.string(),
@@ -83,7 +83,7 @@ const schedulerSchema = z.object({
   suspended: z.boolean().default(false),
 })
 
-const settingsSchema = z.object({
+export const settingsSchema = z.object({
   id: z.literal('singleton'),
   targetRetention: z.number(),
   maximumInterval: z.number(),

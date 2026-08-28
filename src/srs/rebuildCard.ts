@@ -1,4 +1,10 @@
-import { db, DEFAULT_SETTINGS, type ReviewLog, type Settings } from '../db'
+import {
+  db,
+  DEFAULT_SETTINGS,
+  type LearnLangDB,
+  type ReviewLog,
+  type Settings,
+} from '../db'
 import { applyReview, emptyCard, makeFsrs } from './fsrs'
 
 /**
@@ -23,9 +29,9 @@ function median(values: number[]): number {
     : sorted[mid]
 }
 
-async function loadSettings(): Promise<Settings> {
+async function loadSettings(database: LearnLangDB): Promise<Settings> {
   return (
-    (await db.settings.get('singleton')) ?? {
+    (await database.settings.get('singleton')) ?? {
       id: 'singleton',
       ...DEFAULT_SETTINGS,
     }
@@ -40,30 +46,36 @@ async function loadSettings(): Promise<Settings> {
  *
  * With no events left (e.g. after undoing the only review) the scheduler row is
  * deleted and the card goes back to being "new".
+ *
+ * `database` defaults to the app singleton; P2P sync (Part C) passes a peer's
+ * own `LearnLangDB` so it can refold cards in that database.
  */
-export async function rebuildCard(cardId: string): Promise<void> {
-  const rows = await db.reviewLog.where('cardId').equals(cardId).toArray()
+export async function rebuildCard(
+  cardId: string,
+  database: LearnLangDB = db,
+): Promise<void> {
+  const rows = await database.reviewLog.where('cardId').equals(cardId).toArray()
   const events = [...new Map(rows.map((r) => [r.id, r])).values()]
     // `cram` reviews are recorded for stats only — they never move the schedule.
     .filter((r) => r.source !== 'cram')
     .sort(canonicalOrder)
 
   // Suspension is sticky user state, not derived from the log — carry it across.
-  const suspended = (await db.scheduler.get(cardId))?.suspended ?? false
+  const suspended = (await database.scheduler.get(cardId))?.suspended ?? false
 
   if (events.length === 0) {
-    await db.scheduler.delete(cardId)
+    await database.scheduler.delete(cardId)
     return
   }
 
-  const settings = await loadSettings()
+  const settings = await loadSettings(database)
   const f = makeFsrs(settings)
   let card = emptyCard(events[0].ts)
   for (const ev of events) {
     card = applyReview(f, card, ev.ts, ev.grade)
   }
 
-  await db.scheduler.put({
+  await database.scheduler.put({
     cardId,
     due: card.due.getTime(),
     stability: card.stability,

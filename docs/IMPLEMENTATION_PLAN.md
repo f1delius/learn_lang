@@ -24,7 +24,7 @@ it is doing, then work only within that phase's scope.
 | B5 | Leech detection + cram mode | ✅ done |
 | B6 | CSV / TSV import | ✅ done |
 | C1 | Sync protocol + merge logic | ✅ done |
-| C2 | WebRTC transport via `trystero` + QR pairing | ⬜ not started |
+| C2 | WebRTC transport via `trystero` + QR pairing | ✅ done (2-device WebRTC test pending) |
 | C3 | Pure QR/paste SDP fallback transport | ⬜ not started |
 | D1 | Bundled JP kana/radical/kanji decks + starter screen | ⬜ not started |
 | D2 | Dictionary lookup (JMdict + KANJIDIC2) | ⬜ not started |

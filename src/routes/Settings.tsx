@@ -310,6 +310,20 @@ export function Settings() {
         {importMsg && <p className="mt-2 text-sm">{importMsg}</p>}
       </div>
 
+      <div>
+        <h2 className="font-medium">Sync</h2>
+        <p className="mt-1 text-sm text-[var(--text-dim)]">
+          Pair another device on the{' '}
+          <a href="#/sync" className="text-[var(--accent)] underline">
+            Sync
+          </a>{' '}
+          page to keep decks and review history in step. Data travels directly
+          between your devices over an encrypted peer-to-peer connection — only
+          the connection handshake touches public relay servers, and it&apos;s
+          encrypted with your pairing code.
+        </p>
+      </div>
+
       <StoragePersistence />
 
       <DeviceId />

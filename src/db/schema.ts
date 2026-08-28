@@ -8,9 +8,9 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
  */
 
 // Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
-// choice speed caps, to 4 in B5 for leech suspension + cram. Stored on `meta`
-// and in backups.
-export const SCHEMA_VERSION = 4
+// choice speed caps, to 4 in B5 for leech suspension + cram, to 5 in C2 for the
+// P2P pairing secret on `syncState`. Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 5
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -108,9 +108,16 @@ export interface Settings {
   lastBackupAt: number | null
 }
 
+/** One paired peer (C2). All rows a device holds share the same `secret` — the
+ * pairing token both sides use to derive their `trystero` room. Before the first
+ * successful handshake the host keeps a single placeholder row (`peerId` empty)
+ * so the room can be rejoined across reloads; it is replaced by a real
+ * peer-`deviceId` row once a peer completes a sync. */
 export interface SyncState {
   peerId: string
+  secret: string
   lastSeqSeen: number
+  lastSyncedAt: number | null
 }
 
 /** An image from an imported `.apkg`, keyed by `[deckId, filename]` so the same
@@ -203,6 +210,18 @@ export function defineSchema(db: Dexie): void {
         .toCollection()
         .modify((s: Scheduler) => {
           s.suspended ??= false
+        })
+    })
+  // C2: no store/index change — backfill the pairing columns on `syncState`.
+  db.version(5)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('syncState')
+        .toCollection()
+        .modify((s: SyncState) => {
+          s.secret ??= ''
+          s.lastSyncedAt ??= null
         })
     })
 }

@@ -21,6 +21,10 @@ export const helloMessage = z.object({
   deviceId: z.string(),
   cursors: z.record(z.string(), z.number()),
   deckIds: z.array(z.string()),
+  /** Set only on a Hello sent to answer another Hello. An echo draws no further
+   * echo, so any `syncNow` (which sends one plain Hello) still ends with both
+   * sides having exchanged cursors — needed for incremental sync in C2. */
+  isEcho: z.boolean().optional(),
 })
 
 /** A batch of append-only review events the peer may be missing. */

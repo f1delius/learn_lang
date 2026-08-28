@@ -102,7 +102,10 @@ export const settingsSchema = z.object({
 
 const syncStateSchema = z.object({
   peerId: z.string(),
+  // Added in C2; older backups omit them.
+  secret: z.string().default(''),
   lastSeqSeen: z.number(),
+  lastSyncedAt: z.number().nullable().default(null),
 })
 
 const mediaBlobSchema = z.object({

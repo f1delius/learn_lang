@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { syncManager } from '../sync/manager'
 import { useTheme } from './useTheme'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -11,6 +13,11 @@ const THEME_LABEL = { system: 'System', light: 'Light', dark: 'Dark' } as const
 
 export function Layout() {
   const { theme, cycleTheme } = useTheme()
+
+  // Join the paired sync room (if any) so two open apps converge on their own.
+  useEffect(() => {
+    void syncManager.init()
+  }, [])
 
   return (
     <div className="min-h-full flex flex-col">
@@ -25,6 +32,9 @@ export function Layout() {
           </NavLink>
           <NavLink to="/stats" className={linkClass}>
             Stats
+          </NavLink>
+          <NavLink to="/sync" className={linkClass}>
+            Sync
           </NavLink>
           <NavLink to="/settings" className={linkClass}>
             Settings

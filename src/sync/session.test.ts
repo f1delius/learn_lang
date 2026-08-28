@@ -212,6 +212,48 @@ describe('SyncSession', () => {
     )
   })
 
+  it('reports the peer deviceId and merged counts to the opts callbacks', async () => {
+    const a = await makeDevice('A')
+    const b = await makeDevice('B')
+    await seedDeck(a, 'A')
+    await seedDeck(b, 'B') // both hold deck1 — only the event transfers
+    await review(a, { cardId: 'c1', deviceId: 'A', seq: 1, ts: T0, grade: 3 })
+
+    const pair = createChannelPair()
+    const peers: string[] = []
+    const merges: { events: number; decks: number }[] = []
+    await new SyncSession(a, pair.a).start()
+    await new SyncSession(b, pair.b, {
+      onPeer: (id) => peers.push(id),
+      onMerge: (m) => merges.push(m),
+    }).start()
+    await pair.settle()
+
+    expect([...new Set(peers)]).toEqual(['A'])
+    expect(merges.reduce((n, m) => n + m.events, 0)).toBe(1)
+    await expectConverged(a, b)
+  })
+
+  it('propagates a one-sided re-sync via the Hello echo', async () => {
+    const a = await makeDevice('A')
+    const b = await makeDevice('B')
+    await seedDeck(a, 'A')
+    await seedDeck(b, 'B')
+
+    const pair = createChannelPair()
+    await new SyncSession(a, pair.a).start()
+    await new SyncSession(b, pair.b).start() // B's long-lived session
+    await pair.settle()
+
+    // A reviews again, then only A opens a fresh session on the same channel.
+    await review(a, { cardId: 'c1', deviceId: 'A', seq: 1, ts: T0 + DAY, grade: 3 })
+    await new SyncSession(a, pair.a).start()
+    await pair.settle()
+
+    await expectConverged(a, b)
+    expect(await b.reviewLog.count()).toBe(1)
+  })
+
   it('reconciles deck metadata last-write-wins on both sides', async () => {
     const a = await makeDevice('A')
     const b = await makeDevice('B')

@@ -12,6 +12,19 @@ python3 -m venv .venv && .venv/bin/pip install genanki
 .venv/bin/python src/test/fixtures/make_fixture.py
 ```
 
+## `synthetic-modern.apkg` (committed)
+
+The modern-format (`collection.anki21b`, zstd + schema v18) counterpart, read by
+the B1 `v18Adapter`. Decks **"Test Deck B1"**, **"Test Deck B1::Sub"** (nested,
+stored with the `0x1f` separator) and **"Cloze Deck B1"**; note types
+**"Basic B1"** (`Front`/`Back`, stored out of `ord` order) and **"Cloze B1"**.
+genanki can't write this format and a real export needs a full Anki install, so
+the fixture is hand-built. Needs the `zstd` CLI:
+
+```sh
+node src/test/fixtures/make_modern_fixture.mjs
+```
+
 ## Real decks (git-ignored)
 
 Drop a real legacy `.apkg` here (e.g. `Kaishi 1.5k.apkg`) for manual import

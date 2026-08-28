@@ -13,9 +13,10 @@ dist-ssr
 dev-dist
 *.local
 
-# Anki fixture decks: commit only the tiny synthetic one; real decks stay local
+# Anki fixture decks: commit only the tiny synthetic ones; real decks stay local
 src/test/fixtures/*.apkg
 !src/test/fixtures/synthetic.apkg
+!src/test/fixtures/synthetic-modern.apkg
 
 # Editor directories and files
 .vscode/*

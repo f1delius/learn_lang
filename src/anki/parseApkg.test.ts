@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { UnsupportedFormatError } from './errors'
 import { parseApkg } from './parseApkg'
 
 function fixture(name: string): Uint8Array {
@@ -55,18 +54,48 @@ describe('parseApkg — legacy .apkg', () => {
     expect(first.sourceHash).toBe(second.sourceHash)
   })
 
-  it('throws UnsupportedFormatError for a modern-only .anki21b package', async () => {
-    const apkg = zipSync({
-      'collection.anki21b': strToU8('zstd blob would go here'),
-      media: strToU8('{}'),
-    })
-
-    await expect(parseApkg(apkg)).rejects.toBeInstanceOf(UnsupportedFormatError)
-  })
-
   it('throws a plain error when no collection database is present', async () => {
     const apkg = zipSync({ media: strToU8('{}') })
 
     await expect(parseApkg(apkg)).rejects.toThrow(/no anki collection database/i)
+  })
+})
+
+describe('parseApkg — modern .anki21b', () => {
+  it('decompresses zstd and reads the v18 schema into the same shape as legacy', async () => {
+    const { decks } = await parseApkg(fixture('synthetic-modern.apkg'))
+
+    expect(decks.map((d) => d.deckName)).toEqual([
+      'Cloze Deck B1',
+      'Test Deck B1',
+      'Test Deck B1::Sub',
+    ])
+
+    const basic = decks.find((d) => d.deckName === 'Test Deck B1')!
+    expect(basic).toMatchObject({
+      noteTypeName: 'Basic B1',
+      fieldNames: ['Front', 'Back'], // stored out of order; sorted by `ord`
+      isCloze: false,
+    })
+    const byGuid = notesByGuid(basic.notes)
+    expect(byGuid['mod-note-1'].fields).toEqual(['cat', 'gato'])
+    expect(byGuid['mod-note-1'].tags).toEqual(['animal', 'pet'])
+    expect(byGuid['mod-note-2'].fields).toEqual(['dog', 'perro'])
+  })
+
+  it('converts the 0x1f deck-name separator to "::" for nested decks', async () => {
+    const { decks } = await parseApkg(fixture('synthetic-modern.apkg'))
+    const sub = decks.find((d) => d.deckName === 'Test Deck B1::Sub')!
+
+    expect(sub.notes.map((n) => n.guid)).toEqual(['mod-note-3'])
+    expect(sub.notes[0].fields).toEqual(['good morning', 'buenos días'])
+  })
+
+  it('flags cloze note types via their {{c1::…}} markup', async () => {
+    const { decks } = await parseApkg(fixture('synthetic-modern.apkg'))
+    const cloze = decks.find((d) => d.deckName === 'Cloze Deck B1')!
+
+    expect(cloze.noteTypeName).toBe('Cloze B1')
+    expect(cloze.isCloze).toBe(true)
   })
 })

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { parseApkgInWorker, UnsupportedFormatError } from '../anki'
+import { parseApkgInWorker } from '../anki'
 import type { ParsedDeck } from '../anki'
 import { db, type DeckMapping } from '../db'
 import { FieldMapping } from '../import/FieldMapping'
@@ -74,9 +74,7 @@ export function Import() {
       parsed = await parseApkgInWorker(file)
     } catch (err) {
       const errorMessage =
-        err instanceof UnsupportedFormatError || err instanceof Error
-          ? err.message
-          : 'Could not read this .apkg file.'
+        err instanceof Error ? err.message : 'Could not read this .apkg file.'
       setState({ ...INITIAL, stage: 'error', errorMessage })
       return
     }

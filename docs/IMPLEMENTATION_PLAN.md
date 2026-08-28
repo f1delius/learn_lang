@@ -17,7 +17,7 @@ it is doing, then work only within that phase's scope.
 | A5 | SRS core | ✅ done |
 | A6 | Review session + home + settings + wire-up | ✅ done |
 | A7 | PWA / offline / deploy hardening | ✅ done |
-| B1 | Modern `.anki21b` format | ⬜ not started |
+| B1 | Modern `.anki21b` format | ✅ done |
 | B2 | Media (images) from `.apkg` | ⬜ not started |
 | B3 | Multiple-choice answer mode | ⬜ not started |
 | B4 | Stats screen | ⬜ not started |

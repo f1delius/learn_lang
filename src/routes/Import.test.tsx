@@ -8,7 +8,6 @@ import { Import } from './Import'
 
 vi.mock('../anki', () => ({
   parseApkgInWorker: vi.fn(),
-  UnsupportedFormatError: class UnsupportedFormatError extends Error {},
 }))
 
 const { parseApkgInWorker } = await import('../anki')

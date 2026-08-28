@@ -2,7 +2,6 @@ import * as Comlink from 'comlink'
 import type { ParseResult } from './parseApkg'
 import type { ApkgWorkerApi } from './worker'
 
-export { UnsupportedFormatError } from './errors'
 export { parseApkg } from './parseApkg'
 export type { ParseResult, ParsedDeck, ParsedNote } from './parseApkg'
 

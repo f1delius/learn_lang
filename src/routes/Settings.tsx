@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Settings as SettingsRow, type ThemePref } from '../db'
 import { rebuildAllCards } from '../srs'
@@ -8,6 +8,7 @@ import {
   parseBackup,
   type ImportMode,
 } from '../backup/backup'
+import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark']
 const THEME_LABEL: Record<ThemePref, string> = {
@@ -279,8 +280,56 @@ export function Settings() {
         {importMsg && <p className="mt-2 text-sm">{importMsg}</p>}
       </div>
 
+      <StoragePersistence />
+
       <DeviceId />
     </section>
+  )
+}
+
+function StoragePersistence() {
+  const [state, setState] = useState<boolean | null>(null)
+  const [checked, setChecked] = useState(false)
+
+  useEffect(() => {
+    void storagePersisted().then((r) => {
+      setState(r)
+      setChecked(true)
+    })
+  }, [])
+
+  const request = async () => {
+    setState(await requestPersistentStorage())
+    setChecked(true)
+  }
+
+  return (
+    <div>
+      <h2 className="font-medium">Persistent storage</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        When granted, the browser won&apos;t silently evict this app&apos;s data
+        under storage pressure.
+      </p>
+      <p className="mt-2 text-sm">
+        Status:{' '}
+        {!checked
+          ? '…'
+          : state === null
+            ? 'not supported in this browser'
+            : state
+              ? 'granted'
+              : 'not granted'}
+      </p>
+      {checked && state === false && (
+        <button
+          type="button"
+          onClick={() => void request()}
+          className="mt-2 rounded-md border border-[var(--border)] px-3 py-2 text-sm"
+        >
+          Request persistent storage
+        </button>
+      )}
+    </div>
   )
 }
 

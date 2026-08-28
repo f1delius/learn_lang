@@ -4,10 +4,12 @@ import { Home } from './routes/Home'
 import { Import } from './routes/Import'
 import { Study } from './routes/Study'
 import { Settings } from './routes/Settings'
+import { UpdatePrompt } from './pwa/UpdatePrompt'
 
 export default function App() {
   return (
     <HashRouter>
+      <UpdatePrompt />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />

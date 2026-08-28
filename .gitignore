@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dev-dist
 *.local
 
 # Anki fixture decks: commit only the tiny synthetic one; real decks stay local

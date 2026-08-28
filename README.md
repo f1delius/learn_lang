@@ -5,9 +5,9 @@ by typing the meaning, and let speed-aware FSRS scheduling decide what you see n
 All data lives in the browser (IndexedDB) — no backend, no accounts.
 
 The build is phased. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
-for the full plan and per-phase status. The MVP daily loop (**Phases A1–A6**) is
-in place: import an `.apkg`, study by typing the meaning, speed-aware FSRS
-scheduling, JSON backup. Next up is **A7** (PWA / offline).
+for the full plan and per-phase status. Part A (the MVP) is complete: import an
+`.apkg`, study by typing the meaning, speed-aware FSRS scheduling, JSON backup,
+and (A7) an installable, fully offline PWA.
 
 ## Develop
 
@@ -38,3 +38,13 @@ The workflow sets Vite's `base` automatically: `/` for a `<user>.github.io` repo
 
 Cloudflare Pages works too: build command `npm run build`, output directory `dist`,
 leave `VITE_BASE` unset.
+
+## PWA / offline
+
+`vite-plugin-pwa` (Workbox) precaches the app shell and the `sql.js` WASM, so after
+the first load the app installs to the home screen and the full review loop works
+offline. The service worker is only active in production builds — use
+`npm run build && npm run preview` to test it, not `npm run dev`. Updates are
+picked up automatically (`registerType: 'autoUpdate'`) with a "new version — reload"
+toast. On first run the app calls `navigator.storage.persist()`; its status is
+shown in **Settings → Persistent storage**.

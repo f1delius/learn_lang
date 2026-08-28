@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as QRCode from 'qrcode'
+import { OfflinePairing } from '../sync/OfflinePairing'
 import { QrScanner } from '../sync/QrScanner'
 import { useSync, type UseSync } from '../sync/useSync'
 
@@ -23,6 +24,8 @@ export function Sync() {
       </p>
 
       {sync.paired ? <Connected sync={sync} /> : <Pairing sync={sync} />}
+
+      <OfflinePairing />
 
       <ActivityLog log={sync.log} />
     </section>

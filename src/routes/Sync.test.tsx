@@ -9,6 +9,17 @@ vi.mock('qrcode', () => ({
 }))
 vi.mock('../sync/QrScanner', () => ({ QrScanner: () => <div data-testid="scanner" /> }))
 
+const offer = vi.fn().mockResolvedValue({
+  peer: { connected: () => new Promise<never>(() => {}), close: vi.fn() },
+  blob: 'OFFER_BLOB',
+})
+vi.mock('../sync/manualSignaling', () => ({
+  ManualSyncPeer: {
+    offer: () => offer(),
+    answer: vi.fn(),
+  },
+}))
+
 const hook = vi.fn<() => UseSync>()
 vi.mock('../sync/useSync', () => ({ useSync: () => hook() }))
 
@@ -25,6 +36,7 @@ function base(over: Partial<UseSync> = {}): UseSync {
     pairAsGuest: vi.fn().mockResolvedValue(undefined),
     syncNow: vi.fn().mockResolvedValue(undefined),
     unpair: vi.fn().mockResolvedValue(undefined),
+    runManualSession: vi.fn().mockResolvedValue(undefined),
     ...over,
   }
 }
@@ -100,6 +112,25 @@ describe('Sync page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Sync now' }))
     expect(state.syncNow).toHaveBeenCalled()
+  })
+
+  it('offers a serverless offline pairing path that shows an offer code', async () => {
+    hook.mockReturnValue(base())
+    const user = userEvent.setup()
+    render(<Sync />)
+
+    await user.click(
+      screen.getByRole('button', { name: /offline pairing/i }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Start on this device' }),
+    )
+
+    expect(offer).toHaveBeenCalled()
+    expect(await screen.findByText('OFFER_BLOB')).toBeInTheDocument()
+    expect(
+      screen.getByText(/no signalling server/i),
+    ).toBeInTheDocument()
   })
 
   it('confirms before unpairing', async () => {

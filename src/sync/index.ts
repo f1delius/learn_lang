@@ -22,6 +22,12 @@ export {
   SYNC_APP_ID,
 } from './pairing'
 export type { PairingPayload } from './pairing'
+export {
+  decodeSignal,
+  encodeSignal,
+  ManualSyncPeer,
+} from './manualSignaling'
+export type { ManualPeerOptions, RtcConnectionFactory } from './manualSignaling'
 export { cursorsOf, reconcile } from './reconcile'
 export type { LocalState, ReconcileResult } from './reconcile'
 export { SyncSession } from './session'

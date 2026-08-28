@@ -175,6 +175,26 @@ export class SyncManager {
     this.scheduleFlush()
   }
 
+  /**
+   * Run one sync exchange over a manually-signalled channel (C3 offline
+   * pairing). There is no room and no persisted pairing — every use is a fresh
+   * SDP exchange — so this just drives one {@link SyncSession} and folds the
+   * result into the shared activity log / "last synced" time.
+   */
+  async runManualSession(channel: Channel): Promise<void> {
+    this.log('Offline connection open — syncing…')
+    const session = new SyncSession(this.database, channel, {
+      onPeer: (deviceId) => {
+        if (deviceId && deviceId !== 'unknown') {
+          this.log(`Syncing with device ${deviceId.slice(0, 6)}…`)
+        }
+      },
+      onMerge: (summary) => this.tallyMerge(summary),
+    })
+    await session.start()
+    this.scheduleFlush()
+  }
+
   private async storedSecret(): Promise<string | null> {
     const rows = await this.database.syncState.toArray()
     return rows.map((r) => r.secret).find(Boolean) ?? null

@@ -231,6 +231,34 @@ describe('SyncManager', () => {
     )
   })
 
+  it('runManualSession converges two devices over a manually-signalled channel', async () => {
+    const a = await makeDevice('A')
+    const b = await makeDevice('B')
+    await seedDeck(a, 'A')
+    await review(a, { cardId: 'c1', deviceId: 'A', seq: 1, ts: T0, grade: 3 })
+    await review(a, { cardId: 'c2', deviceId: 'A', seq: 2, ts: T0, grade: 2 })
+
+    const ma = track(new SyncManager(a, fakeNetwork().join))
+    const mb = track(new SyncManager(b, fakeNetwork().join))
+
+    const pair = createChannelPair()
+    await Promise.all([
+      ma.runManualSession(pair.a),
+      mb.runManualSession(pair.b),
+    ])
+    await pair.settle()
+
+    expect(pair.errors).toEqual([])
+    expect(byId(await b.reviewLog.toArray())).toEqual(
+      byId(await a.reviewLog.toArray()),
+    )
+    expect(byCardId(await b.scheduler.toArray())).toEqual(
+      byCardId(await a.scheduler.toArray()),
+    )
+    expect(await b.deck.get('deck1')).toBeTruthy()
+    expect(mb.getSnapshot().log.some((l) => /syncing/i.test(l.text))).toBe(true)
+  })
+
   it('unpair clears the pairing and resets the snapshot', async () => {
     const a = await makeDevice('A')
     const b = await makeDevice('B')

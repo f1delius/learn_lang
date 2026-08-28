@@ -1,14 +1,13 @@
-import { useRegisterSW } from 'virtual:pwa-register/react'
+import { useState } from 'react'
+import { useAppUpdate } from './useAppUpdate'
 
-// Shows a small toast when a new build has been picked up by the service worker.
-// `registerType: 'autoUpdate'` fetches the update; the reload swaps in new assets.
+// Small toast shown when a new build is installed and waiting for a reload.
+// The same state drives the "Check for updates" controls in Settings.
 export function UpdatePrompt() {
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW()
+  const { updateReady, applyUpdate } = useAppUpdate()
+  const [dismissed, setDismissed] = useState(false)
 
-  if (!needRefresh) return null
+  if (!updateReady || dismissed) return null
 
   return (
     <div
@@ -18,14 +17,14 @@ export function UpdatePrompt() {
       <span>A new version is available.</span>
       <button
         type="button"
-        onClick={() => void updateServiceWorker(true)}
+        onClick={applyUpdate}
         className="rounded-md bg-[var(--accent)] px-3 py-1 font-medium text-[var(--accent-contrast)]"
       >
         Reload
       </button>
       <button
         type="button"
-        onClick={() => setNeedRefresh(false)}
+        onClick={() => setDismissed(true)}
         className="text-[var(--text-dim)] hover:text-[var(--text)]"
       >
         Dismiss

@@ -44,7 +44,9 @@ leave `VITE_BASE` unset.
 `vite-plugin-pwa` (Workbox) precaches the app shell and the `sql.js` WASM, so after
 the first load the app installs to the home screen and the full review loop works
 offline. The service worker is only active in production builds — use
-`npm run build && npm run preview` to test it, not `npm run dev`. Updates are
-picked up automatically (`registerType: 'autoUpdate'`) with a "new version — reload"
-toast. On first run the app calls `navigator.storage.persist()`; its status is
-shown in **Settings → Persistent storage**.
+`npm run build && npm run preview` to test it, not `npm run dev`. A new build is
+fetched on app open and hourly (`registerType: 'autoUpdate'`); when one is ready
+the app shows a "new version — reload" toast and a **Settings → App updates**
+control with a manual "Check for updates" button. On first run the app calls
+`navigator.storage.persist()`; its status is shown in **Settings → Persistent
+storage**.

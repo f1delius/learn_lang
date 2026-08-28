@@ -9,6 +9,7 @@ import {
   type ImportMode,
 } from '../backup/backup'
 import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
+import { useAppUpdate } from '../pwa/useAppUpdate'
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark']
 const THEME_LABEL: Record<ThemePref, string> = {
@@ -324,10 +325,54 @@ export function Settings() {
         </p>
       </div>
 
+      <AppUpdates />
+
       <StoragePersistence />
 
       <DeviceId />
     </section>
+  )
+}
+
+function AppUpdates() {
+  const { updateReady, checkState, checkForUpdate, applyUpdate } = useAppUpdate()
+
+  return (
+    <div>
+      <h2 className="font-medium">App updates</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        The app updates itself in the background — on open and hourly. Check now,
+        or reload to apply an update that&apos;s already downloaded.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <button
+          type="button"
+          onClick={checkForUpdate}
+          disabled={checkState === 'checking'}
+          className="rounded-md border border-[var(--border)] px-3 py-2 disabled:opacity-50"
+        >
+          {checkState === 'checking' ? 'Checking…' : 'Check for updates'}
+        </button>
+        {updateReady && (
+          <button
+            type="button"
+            onClick={applyUpdate}
+            className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-contrast)]"
+          >
+            Update now
+          </button>
+        )}
+        <span className="text-[var(--text-dim)]">
+          {updateReady
+            ? 'An update is ready.'
+            : checkState === 'checked'
+              ? 'You’re on the latest version.'
+              : checkState === 'error'
+                ? 'Couldn’t check — try again when online.'
+                : ''}
+        </span>
+      </div>
+    </div>
   )
 }
 

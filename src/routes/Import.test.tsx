@@ -40,7 +40,12 @@ function renderImport() {
 
 async function pickFile() {
   const file = new File([new Uint8Array([1, 2, 3])], 'deck.apkg')
-  await userEvent.upload(screen.getByLabelText('Anki .apkg file'), file)
+  await userEvent.upload(screen.getByLabelText('Deck file'), file)
+}
+
+async function pickTextFile(text: string, name: string) {
+  const file = new File([text], name, { type: 'text/plain' })
+  await userEvent.upload(screen.getByLabelText('Deck file'), file)
 }
 
 beforeEach(async () => {
@@ -96,5 +101,40 @@ describe('Import flow', () => {
     await pickFile()
 
     expect(await screen.findByText('No Anki collection database found.')).toBeInTheDocument()
+  })
+})
+
+describe('CSV / TSV import', () => {
+  it('routes a CSV through the same mapping + persistence flow as .apkg', async () => {
+    renderImport()
+    await pickTextFile('Front,Back\ncat,gato\ndog,perro\n', 'spanish.csv')
+
+    expect(await screen.findByRole('heading', { name: 'Map fields' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Front as prompt')).toBeChecked()
+    expect(screen.getByLabelText('Back as answer')).toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Import deck' }))
+
+    expect(await screen.findByRole('heading', { name: 'Import complete' })).toBeInTheDocument()
+    expect(screen.getByRole('list')).toHaveTextContent('Imported spanish — 2 cards')
+
+    const decks = await db.deck.toArray()
+    expect(decks).toHaveLength(1)
+    expect(decks[0]).toMatchObject({ name: 'spanish', noteTypeName: 'CSV' })
+    expect(parseApkgInWorker).not.toHaveBeenCalled()
+
+    const cards = await db.card.toArray()
+    expect(cards.map((c) => [c.promptText, c.answerRaw]).sort()).toEqual([
+      ['cat', 'gato'],
+      ['dog', 'perro'],
+    ])
+  })
+
+  it('surfaces a helpful error for a single-column file', async () => {
+    renderImport()
+    await pickTextFile('Word\ncat\ndog\n', 'words.csv')
+
+    expect(await screen.findByText(/at least two columns/i)).toBeInTheDocument()
+    expect(await db.deck.count()).toBe(0)
   })
 })

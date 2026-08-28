@@ -29,7 +29,7 @@ export function Home() {
         <p className="mt-2 text-[var(--text-dim)]">
           No decks yet.{' '}
           <Link to="/import" className="text-[var(--accent)] underline">
-            Import an Anki deck
+            Import a deck
           </Link>{' '}
           to get started.
         </p>

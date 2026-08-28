@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { parseApkgInWorker } from '../anki'
 import type { MediaFile, ParsedDeck } from '../anki'
 import { db, type DeckMapping } from '../db'
+import { parseDelimitedFile } from '../import/csv'
 import { FieldMapping } from '../import/FieldMapping'
 import { persistParsedDeck, type DeckPersistResult } from '../import/persist'
 
@@ -69,18 +70,27 @@ export function Import() {
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
-    if (!file.name.toLowerCase().endsWith('.apkg')) {
-      setState({ ...INITIAL, stage: 'error', errorMessage: 'Please choose an .apkg file.' })
+    const name = file.name.toLowerCase()
+    const isApkg = name.endsWith('.apkg')
+    const isDelimited = name.endsWith('.csv') || name.endsWith('.tsv')
+    if (!isApkg && !isDelimited) {
+      setState({
+        ...INITIAL,
+        stage: 'error',
+        errorMessage: 'Please choose an .apkg, .csv, or .tsv file.',
+      })
       return
     }
     setState({ ...INITIAL, stage: 'parsing', fileName: file.name })
 
     let parsed
     try {
-      parsed = await parseApkgInWorker(file)
+      parsed = isApkg
+        ? await parseApkgInWorker(file)
+        : await parseDelimitedFile(file)
     } catch (err) {
       const errorMessage =
-        err instanceof Error ? err.message : 'Could not read this .apkg file.'
+        err instanceof Error ? err.message : 'Could not read this file.'
       setState({ ...INITIAL, stage: 'error', errorMessage })
       return
     }
@@ -216,14 +226,14 @@ export function Import() {
           }}
           className="mt-4 flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 border-dashed border-[var(--border)] px-6 py-12 text-center hover:border-[var(--accent)]"
         >
-          <span className="font-medium">Drop an Anki .apkg here</span>
+          <span className="font-medium">Drop a deck file here</span>
           <span className="text-sm text-[var(--text-dim)]">
-            or click to choose a file
+            Anki .apkg, or a .csv / .tsv with a header row — or click to choose
           </span>
           <input
             type="file"
-            accept=".apkg"
-            aria-label="Anki .apkg file"
+            accept=".apkg,.csv,.tsv"
+            aria-label="Deck file"
             className="sr-only"
             onChange={(e) => {
               const file = e.target.files?.[0]

@@ -22,7 +22,7 @@ it is doing, then work only within that phase's scope.
 | B3 | Multiple-choice answer mode | ✅ done |
 | B4 | Stats screen | ✅ done |
 | B5 | Leech detection + cram mode | ✅ done |
-| B6 | CSV / TSV import | ⬜ not started |
+| B6 | CSV / TSV import | ✅ done |
 | C1 | Sync protocol + merge logic | ⬜ not started |
 | C2 | WebRTC transport via `trystero` + QR pairing | ⬜ not started |
 | C3 | Pure QR/paste SDP fallback transport | ⬜ not started |

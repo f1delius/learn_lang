@@ -36,7 +36,7 @@ describe('Home', () => {
   it('points to import when there are no decks', async () => {
     renderHome()
     expect(
-      await screen.findByRole('link', { name: 'Import an Anki deck' }),
+      await screen.findByRole('link', { name: 'Import a deck' }),
     ).toBeInTheDocument()
   })
 

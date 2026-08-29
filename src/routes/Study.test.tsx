@@ -245,6 +245,30 @@ describe('Study — review loop', () => {
     expect(spoken).toEqual(['いぬ', 'いぬ'])
   })
 
+  it('shows a stroke-order diagram on reveal for a bundled kanji', async () => {
+    await db.transaction('rw', [db.card], async () => {
+      await db.card.clear()
+      await db.card.add({
+        id: 'sk1',
+        noteId: 'skn1',
+        deckId: 'd1',
+        direction: 'fwd',
+        promptText: '山',
+        answerRaw: 'mountain',
+        acceptedAnswers: ['mountain'],
+      })
+    })
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByText('山')
+    await user.type(screen.getByLabelText('Your answer'), 'mountain{Enter}')
+    await screen.findByText('Correct')
+
+    const diagram = await screen.findByLabelText('Stroke order for 山')
+    expect(diagram.querySelector('svg')).not.toBeNull()
+  })
+
   it('offers a dictionary lookup on the reveal screen', async () => {
     const user = userEvent.setup()
     renderStudy()

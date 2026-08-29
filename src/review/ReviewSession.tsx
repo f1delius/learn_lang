@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type Grade } from '../db'
 import { DictPanel } from '../dict/DictPanel'
@@ -6,6 +6,8 @@ import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
 import { wantsKanaInput } from './kanaInput'
+import { StrokeOrder } from './StrokeOrder'
+import { strokeOrderKanji } from './strokeOrder'
 import { Summary } from './Summary'
 import { speak, speechText, stopSpeaking } from './tts'
 import { useHasJapaneseVoice } from './useJapaneseVoice'
@@ -61,6 +63,12 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
   const hasJaVoice = useHasJapaneseVoice()
   const term = card ? speechText(card) : null
   const canSpeak = hasJaVoice && term !== null
+
+  // Kanji on the revealed card that have a vendored stroke-order diagram (D5).
+  const strokeKanji = useMemo(
+    () => (phase === 'reveal' && card ? strokeOrderKanji(card) : []),
+    [phase, card],
+  )
 
   // running clock, stopped once the session ends
   useEffect(() => {
@@ -242,6 +250,8 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
               </>
             )}
           </dl>
+
+          {strokeKanji.length > 0 && <StrokeOrder kanji={strokeKanji} />}
 
           <div className="mt-5">
             <div className="flex items-center gap-2">

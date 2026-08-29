@@ -30,7 +30,7 @@ it is doing, then work only within that phase's scope.
 | D2 | Dictionary lookup (JMdict + KANJIDIC2) | ✅ done |
 | D3 | Furigana rendering + `wanakana` IME input | ✅ done |
 | D4 | TTS pronunciation | ✅ done |
-| D5 | KanjiVG stroke-order diagrams | ⬜ not started |
+| D5 | KanjiVG stroke-order diagrams | ✅ done |
 | E1 | FSRS parameter self-optimization | ⬜ not started |
 | E2 | Full Anki template rendering + audio | ⬜ not started |
 

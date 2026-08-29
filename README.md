@@ -18,6 +18,7 @@ npm test           # vitest
 npm run build      # tsc -b && vite build  → dist/
 npm run lint       # oxlint
 npm run dict:fetch # stage the Japanese dictionary sources (see below)
+npm run kanjivg:fetch # re-vendor the KanjiVG stroke-order SVGs (committed)
 ```
 
 Stack: React + Vite + TypeScript (strict), React Router (hash routing), Dexie
@@ -77,8 +78,25 @@ JMdict and KANJIDIC2 are the property of the [Electronic Dictionary Research and
 Development Group][EDRDG] and are used under [CC BY-SA 4.0]; the app credits them
 on the Dictionary page.
 
+## Stroke-order diagrams (D5)
+
+Revealing a card that shows a bundled grade-1 kanji (or a radical that shares its
+code point) displays a numbered [KanjiVG] stroke-order diagram. The 80 cleaned
+SVGs are vendored under [src/content/kanjivg/](src/content/kanjivg/) and committed
+— they're tiny, so they bundle and precache for offline review. Each is loaded
+lazily, so a non-Japanese deck pulls none of them. `npm run kanjivg:fetch`
+re-fetches from a pinned KanjiVG release (`TAG` in
+[scripts/fetch-kanjivg.mjs](scripts/fetch-kanjivg.mjs)); the script strips the
+`kvg:` namespace and swaps the hard-coded ink colour for `currentColor` so the
+diagram follows the page theme.
+
+KanjiVG is © Ulrich Apel and used under [CC BY-SA 3.0]; the app credits it under
+each diagram.
+
 [JMdict]: https://www.edrdg.org/jmdict/j_jmdict.html
 [KANJIDIC2]: https://www.edrdg.org/wiki/index.php/KANJIDIC_Project
 [jmdict-simplified]: https://github.com/scriptin/jmdict-simplified
 [EDRDG]: https://www.edrdg.org/
 [CC BY-SA 4.0]: https://creativecommons.org/licenses/by-sa/4.0/
+[KanjiVG]: https://kanjivg.tagaini.net
+[CC BY-SA 3.0]: https://creativecommons.org/licenses/by-sa/3.0/

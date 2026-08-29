@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db, type MediaBlob } from '../db'
+import { applyFurigana } from './furigana'
 import { sanitizeHtml } from './sanitize'
 
 interface Props {
@@ -27,7 +28,7 @@ function decodeRef(src: string): string {
  * Images with no stored blob are dropped rather than left as broken links.
  */
 export function CardHtml({ html, deckId, className }: Props) {
-  const sanitized = useMemo(() => sanitizeHtml(html), [html])
+  const sanitized = useMemo(() => sanitizeHtml(applyFurigana(html)), [html])
   const hasImg = HAS_IMG.test(sanitized)
 
   const blobs = useLiveQuery<MediaBlob[]>(

@@ -73,3 +73,9 @@ body {
   height: auto;
   margin: 0.5rem auto;
 }
+
+/* Furigana readings above the base text on Japanese cards (D3). */
+.card-html rt {
+  font-size: 0.5em;
+  color: var(--text-dim);
+}

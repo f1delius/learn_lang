@@ -28,7 +28,7 @@ it is doing, then work only within that phase's scope.
 | C3 | Pure QR/paste SDP fallback transport | ✅ done (2-device WiFi test pending) |
 | D1 | Bundled JP kana/radical/kanji decks + starter screen | ✅ done |
 | D2 | Dictionary lookup (JMdict + KANJIDIC2) | ✅ done |
-| D3 | Furigana rendering + `wanakana` IME input | ⬜ not started |
+| D3 | Furigana rendering + `wanakana` IME input | ✅ done |
 | D4 | TTS pronunciation | ⬜ not started |
 | D5 | KanjiVG stroke-order diagrams | ⬜ not started |
 | E1 | FSRS parameter self-optimization | ⬜ not started |

@@ -90,6 +90,36 @@ describe('Study — review loop', () => {
     expect(logs[1]).toMatchObject({ cardId: 'c2', correct: false, grade: 1 })
   })
 
+  it('binds a kana IME for a kana-answer card and grades the romaji', async () => {
+    await db.transaction('rw', [db.card], async () => {
+      await db.card.clear()
+      await db.card.add({
+        id: 'k1',
+        noteId: 'kn1',
+        deckId: 'd1',
+        direction: 'fwd',
+        promptText: '猫',
+        answerRaw: 'ねこ',
+        acceptedAnswers: ['ねこ'],
+      })
+    })
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByText('猫')
+    const box = screen.getByLabelText('Your answer') as HTMLInputElement
+    await user.type(box, 'neko')
+    expect(box.value).toBe('ねこ')
+
+    await user.type(box, '{Enter}')
+    await screen.findByText('Correct')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    const logs = await db.reviewLog.toArray()
+    expect(logs).toHaveLength(1)
+    expect(logs[0]).toMatchObject({ cardId: 'k1', correct: true })
+  })
+
   it('grades multiple-choice picks and requeues a wrong one', async () => {
     const choiceCards: Card[] = ['cat', 'dog', 'bird', 'fish'].map((w, i) => ({
       id: `cc${i}`,

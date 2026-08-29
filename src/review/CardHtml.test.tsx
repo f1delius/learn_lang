@@ -30,4 +30,13 @@ describe('CardHtml', () => {
     render(<CardHtml html="a <b>bold</b> word" deckId="d1" />)
     expect(screen.getByText('bold').tagName).toBe('B')
   })
+
+  it('renders Anki furigana notation as <ruby>', () => {
+    render(<CardHtml html="<b>私[わたし]</b>はアンです。" deckId="d1" />)
+    expect(document.querySelector('rt')?.textContent).toBe('わたし')
+    expect(document.querySelector('ruby')?.firstChild?.textContent).toBe('私')
+    expect(document.querySelector('.card-html')?.textContent).toBe(
+      '私わたしはアンです。',
+    )
+  })
 })

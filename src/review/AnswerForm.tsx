@@ -1,31 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { bind, unbind } from 'wanakana'
 
 interface Props {
   canUndo: boolean
+  /** bind a wanakana IME so romaji typing produces kana (kana-answer cards) */
+  kanaInput?: boolean
   onSubmit: (answerText: string) => void
   onUndo: () => void
 }
 
 /**
  * The answer box for one prompt. Mounted fresh per card (keyed on queue
- * position by the parent), so it always starts empty and focused.
+ * position by the parent), so it always starts empty and focused. Uncontrolled:
+ * the value is read straight off the input on submit, which also lets wanakana
+ * rewrite it in place for {@link kanaInput} cards without React clobbering it.
  */
-export function AnswerForm({ canUndo, onSubmit, onUndo }: Props) {
-  const [input, setInput] = useState('')
+export function AnswerForm({ canUndo, kanaInput = false, onSubmit, onUndo }: Props) {
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el || !kanaInput) return
+    bind(el)
+    return () => unbind(el)
+  }, [kanaInput])
 
   return (
     <div className="mt-8">
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          onSubmit(input)
+          onSubmit(inputRef.current?.value ?? '')
         }}
       >
         <input
+          ref={inputRef}
           autoFocus
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
           aria-label="Your answer"
+          lang={kanaInput ? 'ja' : undefined}
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"

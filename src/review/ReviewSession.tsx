@@ -4,6 +4,7 @@ import { DictPanel } from '../dict/DictPanel'
 import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
+import { wantsKanaInput } from './kanaInput'
 import { Summary } from './Summary'
 import { useReviewSession } from './useReviewSession'
 
@@ -162,6 +163,7 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
           <AnswerForm
             key={s.position}
             canUndo={s.canUndo}
+            kanaInput={!!card && wantsKanaInput(card)}
             onSubmit={s.submit}
             onUndo={s.undo}
           />

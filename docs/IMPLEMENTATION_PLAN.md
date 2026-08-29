@@ -29,7 +29,7 @@ it is doing, then work only within that phase's scope.
 | D1 | Bundled JP kana/radical/kanji decks + starter screen | ✅ done |
 | D2 | Dictionary lookup (JMdict + KANJIDIC2) | ✅ done |
 | D3 | Furigana rendering + `wanakana` IME input | ✅ done |
-| D4 | TTS pronunciation | ⬜ not started |
+| D4 | TTS pronunciation | ✅ done |
 | D5 | KanjiVG stroke-order diagrams | ⬜ not started |
 | E1 | FSRS parameter self-optimization | ⬜ not started |
 | E2 | Full Anki template rendering + audio | ⬜ not started |

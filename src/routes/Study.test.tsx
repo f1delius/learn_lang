@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, DEFAULT_SETTINGS, type Card, type Deck } from '../db'
@@ -62,6 +62,8 @@ beforeEach(async () => {
     await db.card.bulkAdd(cards)
   })
 })
+
+afterEach(() => vi.unstubAllGlobals())
 
 describe('Study — review loop', () => {
   it('records one review per answer and requeues the wrong card', async () => {
@@ -196,6 +198,51 @@ describe('Study — review loop', () => {
     expect(logs[0].source).toBe('cram')
     // cram never materialises a scheduler row
     expect(await db.scheduler.count()).toBe(0)
+  })
+
+  it('speaks the Japanese term on reveal when a JP voice is available', async () => {
+    const spoken: string[] = []
+    vi.stubGlobal('speechSynthesis', {
+      getVoices: () => [{ lang: 'ja-JP', name: 'Kyoko' }],
+      speak: (u: { text: string }) => spoken.push(u.text),
+      cancel: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })
+    vi.stubGlobal(
+      'SpeechSynthesisUtterance',
+      class {
+        text: string
+        voice: unknown
+        lang = ''
+        constructor(t: string) {
+          this.text = t
+        }
+      },
+    )
+    await db.transaction('rw', [db.card], async () => {
+      await db.card.clear()
+      await db.card.add({
+        id: 'j1',
+        noteId: 'jn1',
+        deckId: 'd1',
+        direction: 'fwd',
+        promptText: '犬[いぬ]',
+        answerRaw: 'dog',
+        acceptedAnswers: ['dog'],
+      })
+    })
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByLabelText('Your answer')
+    await user.type(screen.getByLabelText('Your answer'), 'dog{Enter}')
+    await screen.findByText('Correct')
+
+    await waitFor(() => expect(spoken).toContain('いぬ'))
+    // and it can be replayed from the reveal screen
+    await user.click(screen.getByRole('button', { name: /Replay/ }))
+    expect(spoken).toEqual(['いぬ', 'いぬ'])
   })
 
   it('offers a dictionary lookup on the reveal screen', async () => {

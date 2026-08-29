@@ -110,6 +110,20 @@ describe('Settings', () => {
     })
   })
 
+  it('toggles speak-on-reveal', async () => {
+    const user = userEvent.setup()
+    render(<Settings />)
+
+    await user.click(
+      await screen.findByRole('checkbox', {
+        name: /Speak the term on reveal/,
+      }),
+    )
+    await waitFor(async () => {
+      expect((await db.settings.get('singleton'))?.speakOnReveal).toBe(false)
+    })
+  })
+
   it('saves scheduler settings', async () => {
     const user = userEvent.setup()
     render(<Settings />)

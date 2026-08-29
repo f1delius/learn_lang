@@ -11,6 +11,7 @@ import {
 import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
 import { useAppUpdate } from '../pwa/useAppUpdate'
 import { useDict } from '../dict/useDict'
+import { useHasJapaneseVoice } from '../review/useJapaneseVoice'
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark']
 const THEME_LABEL: Record<ThemePref, string> = {
@@ -328,6 +329,8 @@ export function Settings() {
 
       <Dictionary />
 
+      <Pronunciation speakOnReveal={settings.speakOnReveal} />
+
       <AppUpdates />
 
       <StoragePersistence />
@@ -393,6 +396,37 @@ function Dictionary() {
           Download dictionary
         </button>
       )}
+    </div>
+  )
+}
+
+function Pronunciation({ speakOnReveal }: { speakOnReveal: boolean }) {
+  const hasVoice = useHasJapaneseVoice()
+
+  return (
+    <div>
+      <h2 className="font-medium">Pronunciation</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        Speak the Japanese word aloud when a card&apos;s answer is revealed, using
+        your device&apos;s built-in text-to-speech. Your operating system needs a
+        Japanese voice installed; there&apos;s also an <kbd>R</kbd> hotkey to
+        replay it.
+      </p>
+      <label className="mt-2 flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={speakOnReveal}
+          onChange={(e) =>
+            void db.settings.update('singleton', {
+              speakOnReveal: e.target.checked,
+            })
+          }
+        />
+        Speak the term on reveal
+      </label>
+      <p className="mt-2 text-sm text-[var(--text-dim)]">
+        Japanese voice: {hasVoice ? 'detected' : 'none installed'}
+      </p>
     </div>
   )
 }

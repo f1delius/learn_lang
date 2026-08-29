@@ -96,6 +96,8 @@ export const settingsSchema = z.object({
   // Added in B5; older backups omit them.
   leechThreshold: z.number().default(DEFAULT_SETTINGS.leechThreshold),
   autoSuspendLeeches: z.boolean().default(DEFAULT_SETTINGS.autoSuspendLeeches),
+  // Added in D4; older backups omit it.
+  speakOnReveal: z.boolean().default(DEFAULT_SETTINGS.speakOnReveal),
   theme: z.union([z.literal('system'), z.literal('light'), z.literal('dark')]),
   lastBackupAt: z.number().nullable(),
 })

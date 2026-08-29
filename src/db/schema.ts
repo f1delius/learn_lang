@@ -9,8 +9,9 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 
 // Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
 // choice speed caps, to 4 in B5 for leech suspension + cram, to 5 in C2 for the
-// P2P pairing secret on `syncState`. Stored on `meta` and in backups.
-export const SCHEMA_VERSION = 5
+// P2P pairing secret on `syncState`, to 6 in D4 for `speakOnReveal`. Stored on
+// `meta` and in backups.
+export const SCHEMA_VERSION = 6
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -104,6 +105,8 @@ export interface Settings {
   leechThreshold: number
   /** When true, a card is auto-suspended the moment it becomes a leech (B5). */
   autoSuspendLeeches: boolean
+  /** Speak the Japanese term via `speechSynthesis` when a card is revealed (D4). */
+  speakOnReveal: boolean
   theme: ThemePref
   lastBackupAt: number | null
 }
@@ -158,6 +161,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   speedSlowMsChoice: 5000,
   leechThreshold: 4,
   autoSuspendLeeches: false,
+  speakOnReveal: true,
   theme: 'system',
   lastBackupAt: null,
 }
@@ -222,6 +226,17 @@ export function defineSchema(db: Dexie): void {
         .modify((s: SyncState) => {
           s.secret ??= ''
           s.lastSyncedAt ??= null
+        })
+    })
+  // D4: no store/index change — backfill the pronunciation toggle.
+  db.version(6)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Settings) => {
+          s.speakOnReveal ??= DEFAULT_SETTINGS.speakOnReveal
         })
     })
 }

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import type { Grade } from '../db'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db, type Grade } from '../db'
 import { DictPanel } from '../dict/DictPanel'
 import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
 import { wantsKanaInput } from './kanaInput'
 import { Summary } from './Summary'
+import { speak, speechText, stopSpeaking } from './tts'
+import { useHasJapaneseVoice } from './useJapaneseVoice'
 import { useReviewSession } from './useReviewSession'
 
 const GRADE_LABEL: Record<Grade, string> = {
@@ -49,12 +52,28 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
     ? (overrideGrade ?? reveal.autoGrade)
     : null
 
+  // TTS: speak the card's Japanese side when the answer is revealed (D4).
+  const speakOnReveal = useLiveQuery(
+    () => db.settings.get('singleton').then((r) => r?.speakOnReveal ?? true),
+    [],
+    true,
+  )
+  const hasJaVoice = useHasJapaneseVoice()
+  const term = card ? speechText(card) : null
+  const canSpeak = hasJaVoice && term !== null
+
   // running clock, stopped once the session ends
   useEffect(() => {
     if (phase === 'done' || phase === 'empty' || phase === 'loading') return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
   }, [phase])
+
+  // speak the term when a card is revealed; stop it when moving on or leaving
+  useEffect(() => {
+    if (phase === 'reveal' && speakOnReveal && term) speak(term)
+    return stopSpeaking
+  }, [phase, s.position, speakOnReveal, term])
 
   // keyboard: Esc ends; in reveal, 1–4 override and Enter continues
   useEffect(() => {
@@ -74,11 +93,14 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
       } else if (e.key >= '1' && e.key <= '4') {
         e.preventDefault()
         s.setOverride(Number(e.key) as Grade)
+      } else if ((e.key === 'r' || e.key === 'R') && term) {
+        e.preventDefault()
+        speak(term)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phase, s])
+  }, [phase, s, term])
 
   if (phase === 'loading') {
     return <p className="text-[var(--text-dim)]">Building your queue…</p>
@@ -184,6 +206,17 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
                 : 'Correct'
               : 'Incorrect'}
           </p>
+
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => term && speak(term)}
+              className="mt-3 rounded-md border border-[var(--border)] px-3 py-1.5 text-sm"
+            >
+              🔊 Replay{' '}
+              <span className="text-xs text-[var(--text-dim)]">R</span>
+            </button>
+          )}
 
           <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-[var(--text-dim)]">

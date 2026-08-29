@@ -13,6 +13,9 @@ dist-ssr
 dev-dist
 *.local
 
+# Japanese dictionary sources — staged by `npm run dict:fetch` (D2), ~13 MB
+public/dict/
+
 # Anki fixture decks: commit only the tiny synthetic ones; real decks stay local
 src/test/fixtures/*.apkg
 !src/test/fixtures/synthetic.apkg

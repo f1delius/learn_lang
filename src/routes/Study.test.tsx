@@ -168,6 +168,23 @@ describe('Study — review loop', () => {
     expect(await db.scheduler.count()).toBe(0)
   })
 
+  it('offers a dictionary lookup on the reveal screen', async () => {
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByText('PROMPT-CAT')
+    await user.type(screen.getByLabelText('Your answer'), 'cat{Enter}')
+    await screen.findByText('Correct')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Look up in dictionary' }),
+    )
+    // dictionary isn't downloaded in tests → the panel offers the download
+    expect(
+      await screen.findByRole('button', { name: 'Download dictionary' }),
+    ).toBeInTheDocument()
+  })
+
   it('shows a not-found message for an unknown deck', async () => {
     render(
       <MemoryRouter initialEntries={['/study/nope']}>

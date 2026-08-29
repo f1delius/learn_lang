@@ -13,10 +13,11 @@ and (A7) an installable, fully offline PWA.
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm test         # vitest
-npm run build    # tsc -b && vite build  → dist/
-npm run lint     # oxlint
+npm run dev        # http://localhost:5173
+npm test           # vitest
+npm run build      # tsc -b && vite build  → dist/
+npm run lint       # oxlint
+npm run dict:fetch # stage the Japanese dictionary sources (see below)
 ```
 
 Stack: React + Vite + TypeScript (strict), React Router (hash routing), Dexie
@@ -50,3 +51,34 @@ the app shows a "new version — reload" toast and a **Settings → App updates*
 control with a manual "Check for updates" button. On first run the app calls
 `navigator.storage.persist()`; its status is shown in **Settings → Persistent
 storage**.
+
+## Japanese dictionary (D2)
+
+The **Dictionary** page and the "Look up in dictionary" button on a review card
+search [JMdict] (words) and [KANJIDIC2] (kanji) — readings, meanings, JLPT level,
+stroke count.
+
+The two source files are ~13 MB compressed, so they are neither in the JS bundle
+nor the Workbox precache. `npm run dict:fetch` stages them into `public/dict/`
+(gitignored) from a pinned [jmdict-simplified] release; the deploy workflow runs
+it before building so the app serves them **from its own origin** (GitHub release
+assets send no CORS headers, so the browser can't pull them directly). The first
+time someone opens a lookup, the app downloads both files, folds them into a
+separate IndexedDB database (`learn_lang_dict`), and every lookup after that is
+offline. **Settings → Japanese dictionary** shows what's loaded and can re-download
+or remove it. It is never part of a JSON backup — removing it just means the next
+lookup re-fetches.
+
+To bump the dictionary version, change `JMDICT_RELEASE` in both
+[scripts/fetch-dict.mjs](scripts/fetch-dict.mjs) and
+[src/dict/sources.ts](src/dict/sources.ts).
+
+JMdict and KANJIDIC2 are the property of the [Electronic Dictionary Research and
+Development Group][EDRDG] and are used under [CC BY-SA 4.0]; the app credits them
+on the Dictionary page.
+
+[JMdict]: https://www.edrdg.org/jmdict/j_jmdict.html
+[KANJIDIC2]: https://www.edrdg.org/wiki/index.php/KANJIDIC_Project
+[jmdict-simplified]: https://github.com/scriptin/jmdict-simplified
+[EDRDG]: https://www.edrdg.org/
+[CC BY-SA 4.0]: https://creativecommons.org/licenses/by-sa/4.0/

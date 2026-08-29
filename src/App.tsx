@@ -20,6 +20,11 @@ const Starter = lazy(() =>
   import('./routes/Starter').then((m) => ({ default: m.Starter })),
 )
 
+// The dictionary pulls in the ingest worker and lookup code — only on visit.
+const Dict = lazy(() =>
+  import('./routes/Dict').then((m) => ({ default: m.Dict })),
+)
+
 export default function App() {
   return (
     <AppUpdateProvider>
@@ -38,6 +43,14 @@ export default function App() {
               }
             />
             <Route path="study/:deckId" element={<Study />} />
+            <Route
+              path="dict"
+              element={
+                <Suspense fallback={<p className="text-[var(--text-dim)]">Loading…</p>}>
+                  <Dict />
+                </Suspense>
+              }
+            />
             <Route path="stats" element={<StatsPage />} />
             <Route
               path="sync"

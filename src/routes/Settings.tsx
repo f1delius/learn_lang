@@ -10,6 +10,7 @@ import {
 } from '../backup/backup'
 import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
 import { useAppUpdate } from '../pwa/useAppUpdate'
+import { useDict } from '../dict/useDict'
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark']
 const THEME_LABEL: Record<ThemePref, string> = {
@@ -325,12 +326,74 @@ export function Settings() {
         </p>
       </div>
 
+      <Dictionary />
+
       <AppUpdates />
 
       <StoragePersistence />
 
       <DeviceId />
     </section>
+  )
+}
+
+function Dictionary() {
+  const { ready, meta, loading, progress, error, load, remove } = useDict()
+
+  return (
+    <div>
+      <h2 className="font-medium">Japanese dictionary</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        Powers word and kanji lookup on the{' '}
+        <a href="#/dict" className="text-[var(--accent)] underline">
+          Dictionary
+        </a>{' '}
+        page and from a review card. JMdict + KANJIDIC (~13&nbsp;MB) download once
+        and are stored on this device.
+      </p>
+      {error && <p className="mt-2 text-sm text-[var(--accent)]">{error}</p>}
+      {ready && meta ? (
+        <div className="mt-2 text-sm">
+          <p className="text-[var(--text-dim)]">
+            {meta.wordCount.toLocaleString()} words,{' '}
+            {meta.kanjiCount.toLocaleString()} kanji · JMdict {meta.jmdictVersion}{' '}
+            ({meta.jmdictDate}) · added{' '}
+            {new Date(meta.loadedAt).toLocaleDateString()}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="rounded-md border border-[var(--border)] px-3 py-1.5 disabled:opacity-50"
+            >
+              {loading ? 'Updating…' : 'Re-download'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void remove()}
+              disabled={loading}
+              className="rounded-md border border-[var(--border)] px-3 py-1.5 disabled:opacity-50"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      ) : loading && progress ? (
+        <p className="mt-2 text-sm text-[var(--text-dim)]">
+          Downloading…
+          {progress.ratio != null && ` ${Math.round(progress.ratio * 100)}%`}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={load}
+          className="mt-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)]"
+        >
+          Download dictionary
+        </button>
+      )}
+    </div>
   )
 }
 

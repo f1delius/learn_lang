@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Grade } from '../db'
+import { DictPanel } from '../dict/DictPanel'
 import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
@@ -19,6 +20,14 @@ function mmss(ms: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
 
+/** The card prompt as plain text, for seeding a dictionary lookup. */
+function plainText(html: string): string {
+  return (
+    new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim() ??
+    ''
+  )
+}
+
 interface Props {
   deckId: string
   deckName: string
@@ -29,6 +38,10 @@ interface Props {
 export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Props) {
   const s = useReviewSession(deckId, cram)
   const [now, setNow] = useState(() => Date.now())
+  // the queue position whose dictionary panel is open, or null — derived so the
+  // panel collapses on its own when the next card comes up
+  const [lookupAt, setLookupAt] = useState<number | null>(null)
+  const showLookup = lookupAt === s.position
 
   const { phase, card, reveal, overrideGrade } = s
   const effectiveGrade: Grade | null = reveal
@@ -45,11 +58,15 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
   // keyboard: Esc ends; in reveal, 1–4 override and Enter continues
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // let the dictionary search box keep its own keys (Esc clears it, etc.)
+      const el = e.target as HTMLElement | null
+      if (el?.tagName === 'INPUT' && el.getAttribute('type') === 'search') return
       if (e.key === 'Escape') {
         s.end()
         return
       }
       if (phase !== 'reveal') return
+      if (el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA') return
       if (e.key === 'Enter') {
         e.preventDefault()
         s.commit()
@@ -223,6 +240,21 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
             >
               Continue
             </button>
+          </div>
+
+          <div className="mt-6 border-t border-[var(--border)] pt-4">
+            <button
+              type="button"
+              onClick={() => setLookupAt(showLookup ? null : s.position)}
+              className="text-sm text-[var(--text-dim)] underline"
+            >
+              {showLookup ? 'Hide dictionary' : 'Look up in dictionary'}
+            </button>
+            {showLookup && (
+              <div className="mt-3">
+                <DictPanel initialQuery={plainText(card.promptText)} />
+              </div>
+            )}
           </div>
         </div>
       )}

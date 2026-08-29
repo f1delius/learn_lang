@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Stage the Japanese dictionary (D2)
+        run: npm run dict:fetch
       - name: Resolve base path
         run: |
           name='${{ github.event.repository.name }}'

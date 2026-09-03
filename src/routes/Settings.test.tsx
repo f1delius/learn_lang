@@ -139,4 +139,29 @@ describe('Settings', () => {
       expect((await db.settings.get('singleton'))?.targetRetention).toBe(0.85)
     })
   })
+
+  it('shows the optimizer as unavailable without cross-origin isolation', async () => {
+    render(<Settings />)
+
+    expect(
+      await screen.findByText(/cross-origin-isolated page/i),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Optimize scheduler' }),
+    ).toBeDisabled()
+  })
+
+  it('resets trained weights to the defaults', async () => {
+    await db.settings.update('singleton', { fsrsWeights: Array(21).fill(0.5) })
+    const user = userEvent.setup()
+    render(<Settings />)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Reset to defaults' }),
+    )
+
+    await waitFor(async () => {
+      expect((await db.settings.get('singleton'))?.fsrsWeights).toBeNull()
+    })
+  })
 })

@@ -11,9 +11,9 @@ import { applyReview, emptyCard, makeFsrs } from './fsrs'
  * A canonical total order over review events. Sorting by this before folding
  * makes replay deterministic even when events arrive out of order or share a
  * timestamp (`ts` is only millisecond-precise, and P2P sync merges logs from
- * several devices).
+ * several devices). Also used by E1's optimizer to order each card's history.
  */
-function canonicalOrder(a: ReviewLog, b: ReviewLog): number {
+export function canonicalOrder(a: ReviewLog, b: ReviewLog): number {
   if (a.ts !== b.ts) return a.ts - b.ts
   if (a.deviceId !== b.deviceId) return a.deviceId < b.deviceId ? -1 : 1
   if (a.seq !== b.seq) return a.seq - b.seq

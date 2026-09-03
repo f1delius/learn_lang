@@ -9,9 +9,9 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 
 // Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
 // choice speed caps, to 4 in B5 for leech suspension + cram, to 5 in C2 for the
-// P2P pairing secret on `syncState`, to 6 in D4 for `speakOnReveal`. Stored on
-// `meta` and in backups.
-export const SCHEMA_VERSION = 6
+// P2P pairing secret on `syncState`, to 6 in D4 for `speakOnReveal`, to 7 in E1
+// for `fsrsWeights`. Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 7
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -107,6 +107,9 @@ export interface Settings {
   autoSuspendLeeches: boolean
   /** Speak the Japanese term via `speechSynthesis` when a card is revealed (D4). */
   speakOnReveal: boolean
+  /** 21 FSRS-6 weights trained on this device's own `reviewLog` (E1). `null` =
+   * use `ts-fsrs` defaults. Set by "Optimize scheduler" in Settings. */
+  fsrsWeights: number[] | null
   theme: ThemePref
   lastBackupAt: number | null
 }
@@ -162,6 +165,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   leechThreshold: 4,
   autoSuspendLeeches: false,
   speakOnReveal: true,
+  fsrsWeights: null,
   theme: 'system',
   lastBackupAt: null,
 }
@@ -237,6 +241,17 @@ export function defineSchema(db: Dexie): void {
         .toCollection()
         .modify((s: Settings) => {
           s.speakOnReveal ??= DEFAULT_SETTINGS.speakOnReveal
+        })
+    })
+  // E1: no store/index change — backfill the trained-weights slot.
+  db.version(7)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Settings) => {
+          s.fsrsWeights ??= null
         })
     })
 }

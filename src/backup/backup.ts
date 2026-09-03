@@ -98,6 +98,8 @@ export const settingsSchema = z.object({
   autoSuspendLeeches: z.boolean().default(DEFAULT_SETTINGS.autoSuspendLeeches),
   // Added in D4; older backups omit it.
   speakOnReveal: z.boolean().default(DEFAULT_SETTINGS.speakOnReveal),
+  // Added in E1; older backups omit it.
+  fsrsWeights: z.array(z.number()).nullable().default(DEFAULT_SETTINGS.fsrsWeights),
   theme: z.union([z.literal('system'), z.literal('light'), z.literal('dark')]),
   lastBackupAt: z.number().nullable(),
 })

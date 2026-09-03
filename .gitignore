@@ -16,6 +16,9 @@ dev-dist
 # Japanese dictionary sources — staged by `npm run dict:fetch` (D2), ~13 MB
 public/dict/
 
+# Local HTTPS cert for `npm run dev` / `preview` / `serve` on the LAN (E1)
+certs/
+
 # Anki fixture decks: commit only the tiny synthetic ones; real decks stay local
 src/test/fixtures/*.apkg
 !src/test/fixtures/synthetic.apkg

@@ -39,7 +39,9 @@ The workflow sets Vite's `base` automatically: `/` for a `<user>.github.io` repo
 `VITE_BASE=/<repo-name>/ npm run build`.
 
 Cloudflare Pages works too: build command `npm run build`, output directory `dist`,
-leave `VITE_BASE` unset.
+leave `VITE_BASE` unset. A Cloudflare `_headers` file with the two cross-origin
+isolation headers (see [Scheduler optimization](#scheduler-optimization-e1)) would
+also light up the optimizer on the hosted build; GitHub Pages can't.
 
 ## PWA / offline
 
@@ -52,6 +54,47 @@ the app shows a "new version — reload" toast and a **Settings → App updates*
 control with a manual "Check for updates" button. On first run the app calls
 `navigator.storage.persist()`; its status is shown in **Settings → Persistent
 storage**.
+
+## Scheduler optimization (E1)
+
+Once a deck has ~1000 reviews behind it, **Settings → Scheduler optimization** can
+fit the FSRS-6 weights to your own review history instead of the defaults. Training
+runs in a Web Worker via [`fsrs-browser`] (the Open Spaced Repetition optimizer,
+WASM); nothing leaves the browser. The trained weights are stored on the settings
+singleton (and in JSON backups) and every card is refolded. "Reset to defaults"
+clears them.
+
+The optimizer WASM needs a **cross-origin-isolated** page (a shared
+`WebAssembly.Memory`), which requires two response headers:
+
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+GitHub Pages can't send custom headers, so **the optimizer is hidden on the plain
+deploy** — the button explains why. To use it, run the app from a server that sends
+the pair (two options, both configured here):
+
+| How | Command | Good for |
+|---|---|---|
+| Vite preview / dev | `npm run build && npm run preview -- --host` (or `npm run dev -- --host`) | quick local use |
+| Standalone static server | `npm run build && npm run serve` | serving `dist/` like a real deploy, on the LAN |
+
+Both bind `0.0.0.0`, so a phone on the same wifi can reach
+`http://<laptop-ip>:<port>`. **But** `http://<lan-ip>` is not a secure context, so
+cross-origin isolation won't engage on the phone over plain HTTP. Either:
+
+- drop a self-signed cert at `certs/cert.pem` + `certs/key.pem` (e.g.
+  `mkcert -cert-file certs/cert.pem -key-file certs/key.pem localhost <laptop-ip>`)
+  — both `preview` and `serve` then switch to HTTPS automatically; or
+- on the phone, add the origin under
+  `chrome://flags/#unsafely-treat-insecure-origin-as-secure`.
+
+On `http://localhost` (the laptop itself) it just works — localhost is already a
+secure context.
+
+[`fsrs-browser`]: https://github.com/open-spaced-repetition/fsrs-browser
 
 ## Japanese dictionary (D2)
 

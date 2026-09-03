@@ -8,7 +8,7 @@ export type {
 } from './deriveGrade'
 export { applyReview, emptyCard, makeFsrs } from './fsrs'
 export type { FsrsCard, SchedulerConfig } from './fsrs'
-export { rebuildAllCards, rebuildCard } from './rebuildCard'
+export { canonicalOrder, rebuildAllCards, rebuildCard } from './rebuildCard'
 export { recordReview } from './recordReview'
 export type { RecordReviewInput } from './recordReview'
 export { undoLastReview } from './undo'

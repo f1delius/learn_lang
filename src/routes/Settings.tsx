@@ -8,6 +8,12 @@ import {
   parseBackup,
   type ImportMode,
 } from '../backup/backup'
+import {
+  MIN_REVIEWS_TO_OPTIMIZE,
+  optimizeAndApply,
+  optimizerAvailable,
+  resetToDefaultParameters,
+} from '../srs/optimize'
 import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
 import { useAppUpdate } from '../pwa/useAppUpdate'
 import { useDict } from '../dict/useDict'
@@ -250,6 +256,8 @@ export function Settings() {
         </div>
       </div>
 
+      <SchedulerOptimization optimized={settings.fsrsWeights !== null} />
+
       <Leeches autoSuspend={settings.autoSuspendLeeches} />
 
       <div>
@@ -469,6 +477,111 @@ function AppUpdates() {
                 : ''}
         </span>
       </div>
+    </div>
+  )
+}
+
+function SchedulerOptimization({ optimized }: { optimized: boolean }) {
+  const reviewCount = useLiveQuery(
+    () => db.reviewLog.filter((r) => r.source !== 'cram').count(),
+    [],
+  )
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [failed, setFailed] = useState(false)
+
+  const available = optimizerAvailable()
+  const have = reviewCount ?? 0
+  const enough = have >= MIN_REVIEWS_TO_OPTIMIZE
+
+  const run = async () => {
+    setBusy(true)
+    setMsg('')
+    setFailed(false)
+    try {
+      const r = await optimizeAndApply()
+      setMsg(
+        `Trained on ${r.reviewCount.toLocaleString()} reviews across ` +
+          `${r.cardCount.toLocaleString()} cards — every card refolded.`,
+      )
+    } catch (e) {
+      setFailed(true)
+      setMsg(e instanceof Error ? e.message : 'Optimization failed.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const reset = async () => {
+    setBusy(true)
+    setMsg('')
+    setFailed(false)
+    try {
+      await resetToDefaultParameters()
+      setMsg('Back to the default FSRS-6 parameters — every card refolded.')
+    } catch {
+      setFailed(true)
+      setMsg('Could not reset.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="font-medium">Scheduler optimization</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        With {MIN_REVIEWS_TO_OPTIMIZE.toLocaleString()}+ reviews behind you, fit
+        the FSRS-6 weights to <em>your</em> memory instead of the defaults.
+        Training runs entirely on this device; every card is refolded afterwards.
+      </p>
+      <p className="mt-2 text-sm">
+        {optimized
+          ? 'Using your optimized parameters.'
+          : 'Using the default FSRS-6 parameters.'}{' '}
+        <span className="text-[var(--text-dim)]">
+          · {have.toLocaleString()} reviews logged
+          {available && !enough &&
+            ` · ${(MIN_REVIEWS_TO_OPTIMIZE - have).toLocaleString()} to go`}
+        </span>
+      </p>
+      {!available && (
+        <p className="mt-2 rounded-md bg-[var(--bg-elev)] p-2 text-sm">
+          Unavailable here — the optimizer needs a cross-origin-isolated page.
+          Serve the app with <code>npm run preview</code> or{' '}
+          <code>npm run serve</code> (see the README). The plain GitHub&nbsp;Pages
+          build can&apos;t send the required headers.
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+        <button
+          type="button"
+          onClick={() => void run()}
+          disabled={busy || !available || !enough}
+          className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-contrast)] disabled:opacity-50"
+        >
+          {busy ? 'Optimizing…' : 'Optimize scheduler'}
+        </button>
+        {optimized && !busy && (
+          <button
+            type="button"
+            onClick={() => void reset()}
+            className="rounded-md border border-[var(--border)] px-3 py-2"
+          >
+            Reset to defaults
+          </button>
+        )}
+      </div>
+      {msg && (
+        <p
+          className={[
+            'mt-2 text-sm',
+            failed ? 'text-[var(--accent)]' : 'text-[var(--text-dim)]',
+          ].join(' ')}
+        >
+          {msg}
+        </p>
+      )}
     </div>
   )
 }

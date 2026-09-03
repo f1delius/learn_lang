@@ -31,7 +31,7 @@ it is doing, then work only within that phase's scope.
 | D3 | Furigana rendering + `wanakana` IME input | ✅ done |
 | D4 | TTS pronunciation | ✅ done |
 | D5 | KanjiVG stroke-order diagrams | ✅ done |
-| E1 | FSRS parameter self-optimization | ⛔ deferred — blocked on hosting (see Phase E1 note) |
+| E1 | FSRS parameter self-optimization | ✅ done (needs a cross-origin-isolated page — see Phase E1 note) |
 | E2 | Full Anki template rendering + audio | ⬜ not started |
 
 Each phase ticks its own row and commits.
@@ -620,25 +620,28 @@ after first load.
 the A5 determinism tests.
 **Commit:** `E1: FSRS parameter optimization on personal history`
 
-> **Deferred (2026-08-29) — blocked on hosting.** Investigated in a dedicated session:
-> - `ts-fsrs` (5.4.1, FSRS-6) has **no optimizer** — it's scheduler-only.
-> - The only browser optimizers are `fsrs-browser` (the "OSR wasm optimizer" the plan
->   names) and the newer `@open-spaced-repetition/binding` WASI build. Both — and every
->   published FSRS-optimizer wasm — are compiled for multithreading and **import a shared
->   `WebAssembly.Memory`**. Browsers only construct shared memory on a **cross-origin-
->   isolated** page (COOP `same-origin` + COEP `require-corp` response headers). There is
->   no single-threaded browser build.
-> - Training itself is fine: `fsrs-browser`'s `computeParametersAnki` ran single-threaded
->   (no `initThreadPool`) in ~17 ms for ~1,900 reviews, and its 21-weight output plugs
->   straight into `ts-fsrs` via `generatorParameters({ w })`. The blocker is purely the
->   shared-memory instantiation gate.
-> - This app deploys to **GitHub Pages**, which can't send custom headers. Unblocking
->   needs one of: a `coi-serviceworker` shim merged into the Workbox SW (switch
->   vite-plugin-pwa to `injectManifest`); or moving the primary deploy to a host that can
->   set COOP/COEP (e.g. Cloudflare Pages `_headers`) — the whole site can be cross-origin
->   isolated today since every asset is self-hosted.
-> - Feature value is also low until a real user log exists (the ~1000-review guard), so
->   this waits for a hosting decision. No code was changed for E1.
+> **Built (2026-09-03) — gated on cross-origin isolation.**
+> - `ts-fsrs` (5.4.1, FSRS-6) has no optimizer, so E1 uses `fsrs-browser` (the "OSR wasm
+>   optimizer" the plan names). Its `computeParametersAnki` runs **single-threaded** — no
+>   `initThreadPool` — which is fast (verified: ~17 ms for ~1,900 reviews) and needs no
+>   worker pool. Its 21-weight output feeds `ts-fsrs` via `generatorParameters({ w })`.
+> - But every published FSRS-optimizer wasm imports a **shared `WebAssembly.Memory`**,
+>   which browsers only grant on a **cross-origin-isolated** page (COOP `same-origin` +
+>   COEP `require-corp`). GitHub Pages can't send headers, so the optimizer is **hidden on
+>   the plain deploy** — `optimizerAvailable()` (`globalThis.crossOriginIsolated`) gates
+>   the Settings UI, and `optimizeAndApply()` throws `OptimizerUnavailableError` otherwise.
+> - Two ways to get isolation when running locally (both send the header pair): the Vite
+>   dev/preview server (`vite.config.ts` `server`/`preview` headers) and a standalone
+>   `npm run serve` (`scripts/serve.mjs`) for a built `dist/`. Both take an optional
+>   `certs/` self-signed cert so a LAN phone gets a secure context. See the README.
+> - `src/srs/optimize/`: `collectTrainingData()` reshapes `reviewLog` (non-`cram`, grouped
+>   by card, canonical order, first review tagged Learning) into Anki-`revlog` columns;
+>   `worker.ts` runs the wasm off-thread via Comlink; `optimizeAndApply()` guards on
+>   isolation + the 1,000-review minimum, stores `settings.fsrsWeights`, and
+>   `rebuildAllCards()`. `resetToDefaultParameters()` clears them. `makeFsrs` passes `w`
+>   when weights are set; fuzz stays off so replay is still deterministic (tested).
+> - A `coi-serviceworker` shim in the Workbox SW would let the optimizer work on the plain
+>   GitHub Pages deploy too — deferred as a separate change.
 
 ## Phase E2 — Full Anki template rendering + audio
 **Depends:** A2, B1, B2.
@@ -674,6 +677,7 @@ close to Anki; field-mapping decks are unaffected.
   rather than precache.
 - **`sql.js` WASM** must be self-hosted (CSP / offline), not pulled from a CDN.
 - **FSRS optimizer needs cross-origin isolation** (E1) — every published optimizer wasm
-  imports shared memory, which browsers gate behind COOP/COEP. GitHub Pages can't set
-  headers, so E1 is deferred until either a `coi-serviceworker` shim lands in the PWA
-  service worker or the deploy moves to a header-capable host. See the Phase E1 note.
+  imports shared memory, which browsers gate behind COOP/COEP. The feature ships but is
+  hidden on the plain GitHub Pages deploy; `npm run preview` / `npm run serve` send the
+  headers for local use. A `coi-serviceworker` shim in the Workbox SW would unblock the
+  hosted deploy. See the Phase E1 note.

@@ -116,6 +116,40 @@ describe('rebuildCard', () => {
     expect(shuffledWithDups).toEqual(canonical)
   })
 
+  it('stays deterministic under E1 trained weights', async () => {
+    // A real optimizer output — 21 finite FSRS-6 weights.
+    await db.settings.update('singleton', {
+      fsrsWeights: [
+        0.6099, 0.799, 0.964, 1.2127, 6.5297, 0.624, 3.0537, 0.049, 1.6611,
+        0.3714, 0.5849, 1.7017, 0.0177, 0.5069, 1.8376, 0.568, 1.7134, 0.5265,
+        0.0895, 0.0773, 0.1,
+      ],
+    })
+    const events: ReviewLog[] = [
+      ev({ id: 'e1', ts: 0, seq: 1, grade: 3 }),
+      ev({ id: 'e2', ts: DAY, seq: 2, grade: 4 }),
+      ev({ id: 'e3', ts: 3 * DAY, seq: 3, grade: 1 }),
+      ev({ id: 'e4', ts: 3 * DAY, deviceId: 'B', seq: 1, grade: 3 }),
+      ev({ id: 'e5', ts: 9 * DAY, seq: 4, grade: 3 }),
+    ]
+
+    const canonical = await replay(events)
+    const shuffledWithDups = await replay([
+      events[4],
+      events[1],
+      events[3],
+      events[0],
+      events[2],
+      ...events,
+    ])
+
+    expect(shuffledWithDups).toEqual(canonical)
+    // and the trained weights actually changed the schedule vs. the defaults
+    await db.settings.update('singleton', { fsrsWeights: null })
+    const withDefaults = await replay(events)
+    expect(withDefaults.due).not.toEqual(canonical.due)
+  })
+
   it('schedules a wrong answer sooner than a good one', async () => {
     const good = await replay([ev({ id: 'g', ts: 0, grade: 3 })])
     const again = await replay([ev({ id: 'a', ts: 0, grade: 1 })])

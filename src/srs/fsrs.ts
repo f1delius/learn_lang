@@ -12,12 +12,15 @@ export type { FsrsCard }
 export interface SchedulerConfig {
   targetRetention: number
   maximumInterval: number
+  /** 21 FSRS-6 weights from E1's optimizer, or `null`/absent for the defaults. */
+  fsrsWeights?: number[] | null
 }
 
 /**
  * A `ts-fsrs` instance configured from the user's settings. Fuzz stays off so
  * that replaying the same review history always yields the same schedule
- * (see {@link rebuildCard}).
+ * (see {@link rebuildCard}) — this holds for both the default weights and the
+ * per-device weights E1 trains.
  */
 export function makeFsrs(config: SchedulerConfig): FSRS {
   return fsrs(
@@ -25,6 +28,7 @@ export function makeFsrs(config: SchedulerConfig): FSRS {
       request_retention: config.targetRetention,
       maximum_interval: config.maximumInterval,
       enable_fuzz: false,
+      ...(config.fsrsWeights ? { w: config.fsrsWeights } : {}),
     }),
   )
 }

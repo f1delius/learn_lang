@@ -35,7 +35,7 @@ it is doing, then work only within that phase's scope.
 | E2 | Full Anki template rendering + audio | ⬜ not started |
 | F1 | Teach step for new cards | ✅ done |
 | F2 | Example sentences (Tanaka Corpus) | ✅ done |
-| G1 | Reference charts (kana / radicals / kanji) | ⬜ not started |
+| G1 | Reference charts (kana / radicals / kanji) | ✅ done |
 | G2 | Deck & word browser | ⬜ not started |
 | G3 | Bundled grammar guide (Yokubi, CC0) | ⬜ not started |
 

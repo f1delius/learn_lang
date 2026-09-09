@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Layout } from './ui/Layout'
 import { Home } from './routes/Home'
 import { Import } from './routes/Import'
@@ -23,6 +23,20 @@ const Starter = lazy(() =>
 // The dictionary pulls in the ingest worker and lookup code — only on visit.
 const Dict = lazy(() =>
   import('./routes/Dict').then((m) => ({ default: m.Dict })),
+)
+
+// The Learn area (G1) bundles the kana/radical/kanji reference JSON — lazy.
+const Learn = lazy(() =>
+  import('./routes/Learn').then((m) => ({ default: m.Learn })),
+)
+const LearnKana = lazy(() =>
+  import('./routes/learn/Kana').then((m) => ({ default: m.Kana })),
+)
+const LearnRadicals = lazy(() =>
+  import('./routes/learn/Radicals').then((m) => ({ default: m.Radicals })),
+)
+const LearnKanji = lazy(() =>
+  import('./routes/learn/Kanji').then((m) => ({ default: m.Kanji })),
 )
 
 export default function App() {
@@ -51,6 +65,19 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route
+              path="learn"
+              element={
+                <Suspense fallback={<p className="text-[var(--text-dim)]">Loading…</p>}>
+                  <Outlet />
+                </Suspense>
+              }
+            >
+              <Route index element={<Learn />} />
+              <Route path="kana" element={<LearnKana />} />
+              <Route path="radicals" element={<LearnRadicals />} />
+              <Route path="kanji" element={<LearnKanji />} />
+            </Route>
             <Route path="stats" element={<StatsPage />} />
             <Route
               path="sync"

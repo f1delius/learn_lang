@@ -43,6 +43,27 @@ leave `VITE_BASE` unset. A Cloudflare `_headers` file with the two cross-origin
 isolation headers (see [Scheduler optimization](#scheduler-optimization-e1)) would
 also light up the optimizer on the hosted build; GitHub Pages can't.
 
+## Deploy (Vercel)
+
+Live at <https://learnlang-navy.vercel.app>. [vercel.json](vercel.json) sets the
+build command (it runs `dict:fetch` before `vite build`, like the Pages workflow)
+and — because Vercel *can* send response headers — the two cross-origin isolation
+headers, so **the scheduler optimizer works on this deploy** (see below). Leave
+`VITE_BASE` unset; hash routing means no rewrite rules are needed.
+
+Deploy from the CLI:
+
+```bash
+npm i -g vercel
+vercel login
+vercel --prod        # first run links/creates the project, then deploys
+```
+
+[.vercelignore](.vercelignore) keeps the upload to build inputs — without it the
+CLI uploads `src/test/fixtures/` (the real ~117 MB Anki deck) and hits the 100 MB
+limit. Push-to-deploy isn't wired up; connect the repo under the Vercel project's
+**Settings → Git** if you want it.
+
 ## PWA / offline
 
 `vite-plugin-pwa` (Workbox) precaches the app shell and the `sql.js` WASM, so after
@@ -72,9 +93,10 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-GitHub Pages can't send custom headers, so **the optimizer is hidden on the plain
-deploy** — the button explains why. To use it, run the app from a server that sends
-the pair (two options, both configured here):
+GitHub Pages can't send custom headers, so **the optimizer is hidden on a Pages
+deploy** — the button explains why. The Vercel deploy sends the pair (see
+[Deploy (Vercel)](#deploy-vercel)), so it works there. To run it locally, use a
+server that sends the pair (two options, both configured here):
 
 | How | Command | Good for |
 |---|---|---|

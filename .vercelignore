@@ -1,0 +1,17 @@
+# Vercel uploads the working tree; keep it to what the build needs.
+# (When this file exists Vercel ignores .gitignore, so re-list the essentials.)
+.git
+node_modules
+dist
+dev-dist
+certs
+
+# Japanese dictionary sources — re-staged by `npm run dict:fetch` in buildCommand
+public/dict
+
+# Anki fixture decks (tests only, not the build); the real one is ~117 MB
+src/test/fixtures
+
+# Docs / CI aren't part of the deployed site
+docs
+.github

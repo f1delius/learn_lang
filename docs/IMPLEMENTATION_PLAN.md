@@ -34,7 +34,7 @@ it is doing, then work only within that phase's scope.
 | E1 | FSRS parameter self-optimization | ✅ done (needs a cross-origin-isolated page — see Phase E1 note) |
 | E2 | Full Anki template rendering + audio | ⬜ not started |
 | F1 | Teach step for new cards | ✅ done |
-| F2 | Example sentences (Tanaka Corpus) | ⬜ not started |
+| F2 | Example sentences (Tanaka Corpus) | ✅ done |
 | G1 | Reference charts (kana / radicals / kanji) | ⬜ not started |
 | G2 | Deck & word browser | ⬜ not started |
 | G3 | Bundled grammar guide (Yokubi, CC0) | ⬜ not started |

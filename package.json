@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dict:fetch": "node scripts/fetch-dict.mjs",
+    "examples:fetch": "node scripts/fetch-examples.mjs",
     "kanjivg:fetch": "node scripts/fetch-kanjivg.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",

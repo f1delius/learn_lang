@@ -5,6 +5,8 @@ import { DictPanel } from '../dict/DictPanel'
 import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
+import { ExampleSentence } from './ExampleSentence'
+import { exampleHeadword } from './exampleSentence'
 import { wantsKanaInput } from './kanaInput'
 import { KanaNoteCard } from './KanaNote'
 import { kanaNote } from './kanaNotes'
@@ -67,6 +69,12 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
   const showAnswerSide = phase === 'reveal' || phase === 'teach'
   const strokeKanji = useMemo(
     () => (showAnswerSide && card ? strokeOrderKanji(card) : []),
+    [showAnswerSide, card],
+  )
+
+  // The card's word to pull a Tanaka Corpus example sentence for (F2).
+  const exHeadword = useMemo(
+    () => (showAnswerSide && card ? exampleHeadword(card) : null),
     [showAnswerSide, card],
   )
 
@@ -226,6 +234,8 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
             )}
           </dl>
 
+          <ExampleSentence headword={exHeadword} deckId={deckId} />
+
           {strokeKanji.length > 0 && <StrokeOrder kanji={strokeKanji} />}
 
           <button
@@ -310,6 +320,8 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
               </>
             )}
           </dl>
+
+          <ExampleSentence headword={exHeadword} deckId={deckId} />
 
           {strokeKanji.length > 0 && <StrokeOrder kanji={strokeKanji} />}
 

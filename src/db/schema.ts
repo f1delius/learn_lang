@@ -12,8 +12,9 @@ import { deriveAcceptedAnswers } from '../matching'
 // choice speed caps, to 4 in B5 for leech suspension + cram, to 5 in C2 for the
 // P2P pairing secret on `syncState`, to 6 in D4 for `speakOnReveal`, to 7 in E1
 // for `fsrsWeights`, to 8 to re-derive `acceptedAnswers` after `[sound:…]`
-// stripping, to 9 in F1 for `teachNewCards`. Stored on `meta` and in backups.
-export const SCHEMA_VERSION = 9
+// stripping, to 9 in F1 for `teachNewCards`, to 10 in F2 for `showExamples`.
+// Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 10
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -115,6 +116,9 @@ export interface Settings {
   /** Show a brand-new card (prompt, answer, reading, stroke order) once before
    * its first quiz, so the first review is recall, not a cold guess (F1). */
   teachNewCards: boolean
+  /** Show a Tanaka Corpus example sentence on reveal, when the dataset has been
+   * downloaded and the card's word matches one (F2). */
+  showExamples: boolean
   /** 21 FSRS-6 weights trained on this device's own `reviewLog` (E1). `null` =
    * use `ts-fsrs` defaults. Set by "Optimize scheduler" in Settings. */
   fsrsWeights: number[] | null
@@ -174,6 +178,7 @@ export const DEFAULT_SETTINGS: Omit<Settings, 'id'> = {
   autoSuspendLeeches: false,
   speakOnReveal: true,
   teachNewCards: true,
+  showExamples: true,
   fsrsWeights: null,
   theme: 'system',
   lastBackupAt: null,
@@ -284,6 +289,17 @@ export function defineSchema(db: Dexie): void {
         .toCollection()
         .modify((s: Settings) => {
           s.teachNewCards ??= DEFAULT_SETTINGS.teachNewCards
+        })
+    })
+  // F2: no store/index change — backfill the example-sentences toggle.
+  db.version(10)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('settings')
+        .toCollection()
+        .modify((s: Settings) => {
+          s.showExamples ??= DEFAULT_SETTINGS.showExamples
         })
     })
 }

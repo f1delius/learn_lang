@@ -102,6 +102,8 @@ export const settingsSchema = z.object({
   speakOnReveal: z.boolean().default(DEFAULT_SETTINGS.speakOnReveal),
   // Added in F1; older backups omit it.
   teachNewCards: z.boolean().default(DEFAULT_SETTINGS.teachNewCards),
+  // Added in F2; older backups omit it.
+  showExamples: z.boolean().default(DEFAULT_SETTINGS.showExamples),
   // Added in E1; older backups omit it.
   fsrsWeights: z.array(z.number()).nullable().default(DEFAULT_SETTINGS.fsrsWeights),
   theme: z.union([z.literal('system'), z.literal('light'), z.literal('dark')]),

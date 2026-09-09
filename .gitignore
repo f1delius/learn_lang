@@ -16,6 +16,9 @@ dev-dist
 # Japanese dictionary sources — staged by `npm run dict:fetch` (D2), ~13 MB
 public/dict/
 
+# Tanaka Corpus example sentences — staged by `npm run examples:fetch` (F2), ~10 MB
+public/examples/
+
 # Local HTTPS cert for `npm run dev` / `preview` / `serve` on the LAN (E1)
 certs/
 
@@ -34,3 +37,4 @@ src/test/fixtures/*.apkg
 *.njsproj
 *.sln
 *.sw?
+.vercel

@@ -17,6 +17,7 @@ import {
 import { requestPersistentStorage, storagePersisted } from '../pwa/storage'
 import { useAppUpdate } from '../pwa/useAppUpdate'
 import { useDict } from '../dict/useDict'
+import { useExamples } from '../examples/useExamples'
 import { useHasJapaneseVoice } from '../review/useJapaneseVoice'
 
 const THEMES: ThemePref[] = ['system', 'light', 'dark']
@@ -353,6 +354,8 @@ export function Settings() {
 
       <Pronunciation speakOnReveal={settings.speakOnReveal} />
 
+      <ExampleSentences showExamples={settings.showExamples} />
+
       <NewCards teachNewCards={settings.teachNewCards} />
 
       <AppUpdates />
@@ -450,6 +453,95 @@ function Pronunciation({ speakOnReveal }: { speakOnReveal: boolean }) {
       </label>
       <p className="mt-2 text-sm text-[var(--text-dim)]">
         Japanese voice: {hasVoice ? 'detected' : 'none installed'}
+      </p>
+    </div>
+  )
+}
+
+function ExampleSentences({ showExamples }: { showExamples: boolean }) {
+  const { ready, meta, loading, progress, error, load, remove } = useExamples()
+
+  return (
+    <div>
+      <h2 className="font-medium">Example sentences</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        Show a short natural sentence using the card&apos;s word when its answer
+        is revealed. The Tanaka Corpus (~10&nbsp;MB) downloads once and is stored
+        on this device.
+      </p>
+      <label className="mt-2 flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={showExamples}
+          onChange={(e) =>
+            void db.settings.update('singleton', {
+              showExamples: e.target.checked,
+            })
+          }
+        />
+        Show an example sentence on reveal
+      </label>
+      {error && <p className="mt-2 text-sm text-[var(--accent)]">{error}</p>}
+      {ready && meta ? (
+        <div className="mt-2 text-sm">
+          <p className="text-[var(--text-dim)]">
+            {meta.headwordCount.toLocaleString()} words · Tanaka Corpus{' '}
+            {meta.version} · added{' '}
+            {new Date(meta.loadedAt).toLocaleDateString()}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="rounded-md border border-[var(--border)] px-3 py-1.5 disabled:opacity-50"
+            >
+              {loading ? 'Updating…' : 'Re-download'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void remove()}
+              disabled={loading}
+              className="rounded-md border border-[var(--border)] px-3 py-1.5 disabled:opacity-50"
+            >
+              Remove
+            </button>
+          </div>
+        </div>
+      ) : loading && progress ? (
+        <p className="mt-2 text-sm text-[var(--text-dim)]">
+          Downloading…
+          {progress.ratio != null && ` ${Math.round(progress.ratio * 100)}%`}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={load}
+          className="mt-2 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)]"
+        >
+          Download example sentences
+        </button>
+      )}
+      <p className="mt-3 text-xs text-[var(--text-dim)]">
+        Example sentences from the{' '}
+        <a
+          className="underline"
+          href="https://www.edrdg.org/wiki/index.php/Tanaka_Corpus"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Tanaka Corpus
+        </a>
+        , used under{' '}
+        <a
+          className="underline"
+          href="https://creativecommons.org/licenses/by/2.0/fr/deed.en"
+          target="_blank"
+          rel="noreferrer"
+        >
+          CC BY 2.0 FR
+        </a>
+        .
       </p>
     </div>
   )

@@ -84,6 +84,20 @@ describe('addBundledDeck', () => {
       reverse: false,
     })
     expect(await db.card.where('deckId').equals(deck.id).count()).toBe(104)
+    // kana decks start in strict (exact-match) mode
+    expect(deck.strictMatch).toBe(true)
+  })
+
+  it('leaves non-kana bundled decks tolerant', async () => {
+    await addBundledDeck(BUNDLED_DECKS[2]) // radicals
+    expect((await db.deck.toArray())[0].strictMatch).toBeFalsy()
+  })
+
+  it('a re-add does not clobber the user turning strict off', async () => {
+    const res = await addBundledDeck(BUNDLED_DECKS[0])
+    await db.deck.update(res.deckId, { strictMatch: false })
+    await addBundledDeck(BUNDLED_DECKS[0])
+    expect((await db.deck.get(res.deckId))?.strictMatch).toBe(false)
   })
 
   it('is idempotent — re-adding updates in place and keeps card ids', async () => {

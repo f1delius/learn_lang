@@ -20,9 +20,15 @@ const PHASE_LABEL: Record<DictLoadProgress['phase'], string> = {
 interface Props {
   initialQuery?: string
   autoFocus?: boolean
+  /** shrink the pre-download prompt to a single line (embedded in the review screen) */
+  compact?: boolean
 }
 
-export function DictPanel({ initialQuery = '', autoFocus = false }: Props) {
+export function DictPanel({
+  initialQuery = '',
+  autoFocus = false,
+  compact = false,
+}: Props) {
   const dict = useDict()
   const [query, setQuery] = useState(initialQuery)
   const deferred = useDeferredValue(query)
@@ -46,7 +52,7 @@ export function DictPanel({ initialQuery = '', autoFocus = false }: Props) {
   }, [trimmed, dict.ready])
 
   if (!dict.ready) {
-    return <DictInstall dict={dict} />
+    return <DictInstall dict={dict} compact={compact} />
   }
 
   // Only show results that match what's currently typed (drops stale hits while
@@ -97,8 +103,31 @@ export function DictPanel({ initialQuery = '', autoFocus = false }: Props) {
   )
 }
 
-function DictInstall({ dict }: { dict: ReturnType<typeof useDict> }) {
+function DictInstall({
+  dict,
+  compact = false,
+}: {
+  dict: ReturnType<typeof useDict>
+  compact?: boolean
+}) {
   const { loading, progress, error, load } = dict
+
+  if (compact && !loading) {
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={load}
+          className="text-sm text-[var(--text-dim)] underline"
+        >
+          Download the dictionary (~13&nbsp;MB) for readings and example words
+        </button>
+        {error && <p className="mt-2 text-sm text-[var(--accent)]">{error}</p>}
+        <Attribution />
+      </div>
+    )
+  }
+
   return (
     <div className="rounded-md border border-[var(--border)] p-4">
       <p className="text-sm">

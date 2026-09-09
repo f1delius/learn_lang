@@ -16,10 +16,16 @@ export interface MatchResult {
  *
  * - normalised exact hit → correct, not fuzzy
  * - within Levenshtein `max(1, floor(len / 6))` of an accepted answer → correct, fuzzy
+ *   (skipped when `opts.strict` — e.g. kana rōmaji decks, where "su" and "so"
+ *   are both real answers a single edit apart)
  * - accepted answer is kana → also accept its romaji (either direction) → correct, not fuzzy
  * - empty input, or nothing matched → not correct
  */
-export function match(input: string, acceptedAnswers: string[]): MatchResult {
+export function match(
+  input: string,
+  acceptedAnswers: string[],
+  opts: { strict?: boolean } = {},
+): MatchResult {
   const normalizedInput = normalize(input)
   if (!normalizedInput) return { correct: false, fuzzy: false }
 
@@ -31,6 +37,7 @@ export function match(input: string, acceptedAnswers: string[]): MatchResult {
   if (accepted.includes(normalizedInput)) return { correct: true, fuzzy: false }
 
   for (const answer of accepted) {
+    if (opts.strict) break
     const tolerance = Math.max(1, Math.floor(answer.length / 6))
     if (levenshtein(normalizedInput, answer) <= tolerance) {
       return { correct: true, fuzzy: true }

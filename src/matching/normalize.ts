@@ -22,13 +22,18 @@ function decodeEntities(s: string): string {
     )
 }
 
+// Anki writes audio references into field text as `[sound:file.mp3]`. Playback
+// is E2; for matching and display the token is noise, so it goes here.
+const ANKI_SOUND = /\[sound:[^\]]*\]/gi
+
 /**
- * Strip HTML tags (replaced with a space) and decode entities. Exposed so that
- * answer-splitting can run this first — otherwise a tag's `/` or an entity's
- * `;` gets mistaken for an answer separator.
+ * Strip HTML tags (replaced with a space), decode entities, and drop Anki
+ * `[sound:…]` markup. Exposed so that answer-splitting can run this first —
+ * otherwise a tag's `/` or an entity's `;` gets mistaken for an answer
+ * separator, or a `[sound:…]` tag leaks into an accepted answer.
  */
 export function stripHtml(s: string): string {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' '))
+  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(ANKI_SOUND, ' ')
 }
 
 // Latin combining diacritical marks (U+0300–U+036F). Deliberately does not

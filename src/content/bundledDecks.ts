@@ -89,8 +89,27 @@ export function toParsedDeck(deck: BundledDeck): ParsedDeck {
  * mean a second call updates card content in place and keeps every card `id`
  * (and so all `reviewLog` / `scheduler` rows).
  */
-export function addBundledDeck(deck: BundledDeck): Promise<DeckPersistResult> {
-  return persistParsedDeck(bundledSourceHash(deck.id), toParsedDeck(deck), MAPPING)
+// Kana decks are answered in rōmaji, where "su" and "so" are one edit apart —
+// fuzzy matching would wave those through. Default them to strict, but only
+// while the user hasn't made a choice (`strictMatch` still unset), so turning
+// it off in Settings survives a re-add.
+const STRICT_BY_DEFAULT = new Set(['jp-hiragana', 'jp-katakana'])
+
+export async function addBundledDeck(
+  deck: BundledDeck,
+): Promise<DeckPersistResult> {
+  const result = await persistParsedDeck(
+    bundledSourceHash(deck.id),
+    toParsedDeck(deck),
+    MAPPING,
+  )
+  if (STRICT_BY_DEFAULT.has(deck.id)) {
+    const row = await db.deck.get(result.deckId)
+    if (row && row.strictMatch === undefined) {
+      await db.deck.update(result.deckId, { strictMatch: true })
+    }
+  }
+  return result
 }
 
 /** `sourceHash`es of the bundled decks already in the collection. */

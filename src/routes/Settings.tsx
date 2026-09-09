@@ -232,6 +232,20 @@ export function Settings() {
                   </select>
                 </label>
                 <label className="flex items-center gap-2 text-[var(--text-dim)]">
+                  <input
+                    type="checkbox"
+                    checked={d.strictMatch ?? false}
+                    aria-label={`${d.name} strict matching`}
+                    onChange={(e) => {
+                      void db.deck.update(d.id, {
+                        strictMatch: e.target.checked,
+                        updatedAt: Date.now(),
+                      })
+                    }}
+                  />
+                  strict (exact match)
+                </label>
+                <label className="flex items-center gap-2 text-[var(--text-dim)]">
                   new cards / day
                   <input
                     type="number"

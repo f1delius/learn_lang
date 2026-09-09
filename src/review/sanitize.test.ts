@@ -35,6 +35,11 @@ describe('sanitizeHtml', () => {
     expect(sanitizeHtml('<img src="x&quot; onerror=y.png">')).toContain('&quot;')
   })
 
+  it('drops Anki [sound:…] markup', () => {
+    expect(sanitizeHtml('yo[sound:yo.mp3]')).toBe('yo')
+    expect(sanitizeHtml('<b>よ</b> [sound:rec 01.ogg]')).toBe('<b>よ</b> ')
+  })
+
   it('escapes bare text so it cannot inject markup', () => {
     expect(sanitizeHtml('1 < 2 && 3 > 2')).toBe('1 &lt; 2 &amp;&amp; 3 &gt; 2')
   })

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
+import { deriveAcceptedAnswers } from '../matching'
 
 /**
  * Data model — see docs/IMPLEMENTATION_PLAN.md "Shared context 2 — Architecture".
@@ -10,8 +11,9 @@ import Dexie, { type EntityTable, type Table } from 'dexie'
 // Bumped to 2 in B2 for the `mediaBlob` store, to 3 in B3 for `answerMode` /
 // choice speed caps, to 4 in B5 for leech suspension + cram, to 5 in C2 for the
 // P2P pairing secret on `syncState`, to 6 in D4 for `speakOnReveal`, to 7 in E1
-// for `fsrsWeights`. Stored on `meta` and in backups.
-export const SCHEMA_VERSION = 7
+// for `fsrsWeights`, to 8 to re-derive `acceptedAnswers` after `[sound:…]`
+// stripping. Stored on `meta` and in backups.
+export const SCHEMA_VERSION = 8
 
 export type Direction = 'fwd' | 'rev'
 export type Grade = 1 | 2 | 3 | 4
@@ -36,6 +38,9 @@ export interface Deck {
   mapping: DeckMapping | null
   newPerDay: number
   answerMode: AnswerMode
+  /** exact-match only — no fuzzy typo tolerance (good for kana rōmaji, where
+   * every neighbour is one edit away). Absent / false = tolerant matching. */
+  strictMatch?: boolean
   createdAt: number
   updatedAt: number
   deviceId: string
@@ -252,6 +257,18 @@ export function defineSchema(db: Dexie): void {
         .toCollection()
         .modify((s: Settings) => {
           s.fsrsWeights ??= null
+        })
+    })
+  // Re-derive acceptedAnswers so Anki `[sound:…]` markup that used to leak into
+  // the match set (making typed answers read as wrong) is dropped.
+  db.version(8)
+    .stores({})
+    .upgrade(async (tx) => {
+      await tx
+        .table('card')
+        .toCollection()
+        .modify((c: Card) => {
+          c.acceptedAnswers = deriveAcceptedAnswers(c.answerRaw)
         })
     })
 }

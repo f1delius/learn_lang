@@ -6,6 +6,8 @@ import { AnswerForm } from './AnswerForm'
 import { CardHtml } from './CardHtml'
 import { ChoiceForm } from './ChoiceForm'
 import { wantsKanaInput } from './kanaInput'
+import { KanaNoteCard } from './KanaNote'
+import { kanaNote } from './kanaNotes'
 import { StrokeOrder } from './StrokeOrder'
 import { strokeOrderKanji } from './strokeOrder'
 import { Summary } from './Summary'
@@ -44,10 +46,6 @@ interface Props {
 export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Props) {
   const s = useReviewSession(deckId, cram)
   const [now, setNow] = useState(() => Date.now())
-  // the queue position whose dictionary panel is open, or null — derived so the
-  // panel collapses on its own when the next card comes up
-  const [lookupAt, setLookupAt] = useState<number | null>(null)
-  const showLookup = lookupAt === s.position
 
   const { phase, card, reveal, overrideGrade } = s
   const effectiveGrade: Grade | null = reveal
@@ -68,6 +66,12 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
   const strokeKanji = useMemo(
     () => (phase === 'reveal' && card ? strokeOrderKanji(card) : []),
     [phase, card],
+  )
+
+  // Gojūon note when the prompt is a single kana.
+  const kNote = useMemo(
+    () => (card ? kanaNote(plainText(card.promptText)) : null),
+    [card],
   )
 
   // running clock, stopped once the session ends
@@ -287,19 +291,18 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
             </button>
           </div>
 
-          <div className="mt-6 border-t border-[var(--border)] pt-4">
-            <button
-              type="button"
-              onClick={() => setLookupAt(showLookup ? null : s.position)}
-              className="text-sm text-[var(--text-dim)] underline"
-            >
-              {showLookup ? 'Hide dictionary' : 'Look up in dictionary'}
-            </button>
-            {showLookup && (
-              <div className="mt-3">
-                <DictPanel initialQuery={plainText(card.promptText)} />
-              </div>
-            )}
+          <div className="mt-6 space-y-4 border-t border-[var(--border)] pt-4">
+            {kNote && <KanaNoteCard note={kNote} />}
+            <div>
+              <p className="mb-2 text-sm font-medium text-[var(--text-dim)]">
+                Look it up
+              </p>
+              <DictPanel
+                key={s.position}
+                initialQuery={plainText(card.promptText)}
+                compact
+              />
+            </div>
           </div>
         </div>
       )}

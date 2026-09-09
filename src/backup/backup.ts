@@ -25,6 +25,8 @@ export const deckSchema = z.object({
   newPerDay: z.number(),
   // Added in B3; older backups omit it.
   answerMode: z.union([z.literal('type'), z.literal('choice')]).default('type'),
+  // Exact-match-only toggle; older backups omit it.
+  strictMatch: z.boolean().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
   deviceId: z.string(),

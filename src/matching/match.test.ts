@@ -14,6 +14,7 @@ const cases: [string, string, string[], MatchResult][] = [
   ['leading article on accepted', 'cat', ['the cat'], correct],
   ['trailing punctuation', 'cat.', ['cat'], correct],
   ['HTML in accepted', 'cat', ['<b>cat</b>'], correct],
+  ['Anki [sound:…] in accepted', 'yo', ['yo[sound:yo.mp3]'], correct],
   ['one of several accepted', 'huge', ['big', 'large', 'huge'], correct],
   ['one-char typo, short word', 'caat', ['cat'], fuzzy],
   ['one-char typo, longer word', 'helllo', ['hello'], fuzzy],
@@ -32,5 +33,22 @@ const cases: [string, string, string[], MatchResult][] = [
 describe('match', () => {
   it.each(cases)('%s', (_label, input, accepted, expected) => {
     expect(match(input, accepted)).toEqual(expected)
+  })
+
+  describe('strict mode', () => {
+    it('rejects a one-char typo that tolerant matching would accept', () => {
+      expect(match('su', ['so'])).toEqual(fuzzy)
+      expect(match('su', ['so'], { strict: true })).toEqual(wrong)
+      expect(match('caat', ['cat'], { strict: true })).toEqual(wrong)
+    })
+
+    it('still accepts an exact hit', () => {
+      expect(match('so', ['so'], { strict: true })).toEqual(correct)
+      expect(match('  SO ', ['so'], { strict: true })).toEqual(correct)
+    })
+
+    it('still accepts romaji for a kana answer', () => {
+      expect(match('neko', ['ねこ'], { strict: true })).toEqual(correct)
+    })
   })
 })

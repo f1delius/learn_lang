@@ -38,6 +38,14 @@ describe('deriveAcceptedAnswers', () => {
     expect(deriveAcceptedAnswers('Cat; cat;; CAT ; ')).toEqual(['cat'])
   })
 
+  it('strips Anki [sound:…] markup from a reading field', () => {
+    expect(deriveAcceptedAnswers('yo[sound:yo.mp3]')).toEqual(['yo'])
+    expect(deriveAcceptedAnswers('shi; si [sound:shi.mp3]')).toEqual([
+      'shi',
+      'si',
+    ])
+  })
+
   it('returns an empty list for blank input', () => {
     expect(deriveAcceptedAnswers('')).toEqual([])
     expect(deriveAcceptedAnswers('  ;  / ')).toEqual([])

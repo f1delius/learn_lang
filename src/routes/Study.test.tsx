@@ -269,7 +269,7 @@ describe('Study — review loop', () => {
     expect(diagram.querySelector('svg')).not.toBeNull()
   })
 
-  it('offers a dictionary lookup on the reveal screen', async () => {
+  it('shows the dictionary lookup on the reveal screen', async () => {
     const user = userEvent.setup()
     renderStudy()
 
@@ -277,13 +277,57 @@ describe('Study — review loop', () => {
     await user.type(screen.getByLabelText('Your answer'), 'cat{Enter}')
     await screen.findByText('Correct')
 
-    await user.click(
-      screen.getByRole('button', { name: 'Look up in dictionary' }),
-    )
-    // dictionary isn't downloaded in tests → the panel offers the download
+    // panel is shown automatically; dictionary isn't downloaded in tests → the
+    // compact prompt offers the download
     expect(
-      await screen.findByRole('button', { name: 'Download dictionary' }),
+      await screen.findByRole('button', { name: /Download the dictionary/ }),
     ).toBeInTheDocument()
+  })
+
+  it('does not fuzzy-accept a one-char typo when the deck is strict', async () => {
+    await db.transaction('rw', [db.deck, db.card], async () => {
+      await db.deck.update('d1', { strictMatch: true })
+      await db.card.clear()
+      await db.card.add({
+        id: 's1',
+        noteId: 'sn1',
+        deckId: 'd1',
+        direction: 'fwd',
+        promptText: 'そ',
+        answerRaw: 'so',
+        acceptedAnswers: ['so'],
+      })
+    })
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByText('そ')
+    await user.type(screen.getByLabelText('Your answer'), 'su{Enter}')
+    expect(await screen.findByText('Incorrect')).toBeInTheDocument()
+  })
+
+  it('shows a gojūon note on reveal for a kana prompt', async () => {
+    await db.transaction('rw', [db.card], async () => {
+      await db.card.clear()
+      await db.card.add({
+        id: 'kn1',
+        noteId: 'knn1',
+        deckId: 'd1',
+        direction: 'fwd',
+        promptText: 'よ',
+        answerRaw: 'yo',
+        acceptedAnswers: ['yo'],
+      })
+    })
+    const user = userEvent.setup()
+    renderStudy()
+
+    await screen.findByText('よ')
+    await user.type(screen.getByLabelText('Your answer'), 'yo{Enter}')
+    await screen.findByText('Correct')
+
+    expect(await screen.findByText(/Y-row · O-column/)).toBeInTheDocument()
+    expect(screen.getByText(/night/)).toBeInTheDocument()
   })
 
   it('shows a not-found message for an unknown deck', async () => {

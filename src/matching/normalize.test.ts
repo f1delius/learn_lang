@@ -7,6 +7,11 @@ describe('normalize', () => {
     expect(normalize('to <i>run</i> fast')).toBe('to run fast')
   })
 
+  it('drops Anki [sound:…] markup', () => {
+    expect(normalize('yo[sound:yo.mp3]')).toBe('yo')
+    expect(normalize('to run [sound:rec 01.ogg] fast')).toBe('to run fast')
+  })
+
   it('decodes HTML entities', () => {
     expect(normalize('rock &amp; roll')).toBe('rock & roll')
     expect(normalize('caf&#233;')).toBe('cafe')

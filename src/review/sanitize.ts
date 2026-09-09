@@ -60,6 +60,11 @@ function serialize(node: Node): string {
  * tree, so anything not in {@link ALLOWED_TAGS} simply never makes it to output.
  */
 export function sanitizeHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
+  // Anki `[sound:file.mp3]` markup — no audio playback yet (E2), so drop it
+  // rather than show the raw token.
+  const doc = new DOMParser().parseFromString(
+    html.replace(/\[sound:[^\]]*\]/gi, ''),
+    'text/html',
+  )
   return serialize(doc.body)
 }

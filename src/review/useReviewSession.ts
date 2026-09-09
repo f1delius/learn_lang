@@ -93,6 +93,7 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
   const shownAtRef = useRef(0)
   const speedRef = useRef({ speedFastMs: 2500, speedSlowMs: 9000 })
   const modeRef = useRef<AnswerMode>('type')
+  const strictRef = useRef(false)
   const answerPoolRef = useRef<string[]>([])
   const snapshotRef = useRef<Snapshot | null>(null)
   const busyRef = useRef(false)
@@ -116,6 +117,7 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
       if (cancelled) return
       const mode: AnswerMode = deck?.answerMode ?? 'type'
       modeRef.current = mode
+      strictRef.current = deck?.strictMatch ?? false
       setAnswerMode(mode)
       if (settings) {
         speedRef.current =
@@ -159,7 +161,9 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
       busyRef.current = true
       const latencyMs = Date.now() - shownAtRef.current
       void (async () => {
-        const m = match(answerText, card.acceptedAnswers)
+        const m = match(answerText, card.acceptedAnswers, {
+          strict: strictRef.current,
+        })
         const s = await db.scheduler.get(card.id)
         const autoGrade = deriveGrade(
           { correct: m.correct, fuzzy: m.fuzzy, latencyMs },

@@ -33,6 +33,11 @@ it is doing, then work only within that phase's scope.
 | D5 | KanjiVG stroke-order diagrams | ✅ done |
 | E1 | FSRS parameter self-optimization | ✅ done (needs a cross-origin-isolated page — see Phase E1 note) |
 | E2 | Full Anki template rendering + audio | ⬜ not started |
+| F1 | Teach step for new cards | ⬜ not started |
+| F2 | Example sentences (Tanaka Corpus) | ⬜ not started |
+| G1 | Reference charts (kana / radicals / kanji) | ⬜ not started |
+| G2 | Deck & word browser | ⬜ not started |
+| G3 | Bundled grammar guide (Yokubi, CC0) | ⬜ not started |
 
 Each phase ticks its own row and commits.
 
@@ -215,6 +220,21 @@ meta        { id: 'singleton', deviceId, schemaVersion }
 |---|---|---|
 | E1 | FSRS parameter self-optimization on the user's own log | A5 + review history |
 | E2 | Full Anki template rendering (`{{#Field}}`, filters, `{{FrontSide}}`, CSS) + `[sound:]` audio | A2, B1, B2 |
+
+**Part F — Encoding & retention (independent; any order after Part A; D2-style asset staging for F2).**
+
+| Phase | Name | Depends on |
+|---|---|---|
+| F1 | Teach step for new cards | A6 |
+| F2 | Example sentences (Tanaka Corpus) | A6 (D3 furigana reused if present) |
+
+**Part G — Learning & reference (a "Learn" area separate from review; independent; any order after Part D).**
+
+| Phase | Name | Depends on |
+|---|---|---|
+| G1 | Reference charts — kana / radicals / kanji | D1, D4 (TTS), D5 (stroke order) |
+| G2 | Deck & word browser | A6, D2 (dictionary) |
+| G3 | Bundled grammar guide (Yokubi, CC0) | A1 (routing/shell only) |
 
 ---
 
@@ -654,6 +674,323 @@ the A5 determinism tests.
 **Verify:** a deck with a non-trivial template (conditionals + styling + audio) renders
 close to Anki; field-mapping decks are unaffected.
 **Commit:** `E2: full Anki card template rendering + audio`
+
+---
+
+# Part F — Encoding & retention
+
+Two features aimed at the *first* encounter with a card (F1) and at seeing a word
+in context (F2). Both are additive: they don't touch `reviewLog`, grading, FSRS,
+or `buildQueue`. Each ships on its own.
+
+## Phase F1 — Teach step for new cards
+
+**Goal:** a brand-new card is *shown* once — prompt, answer, reading, TTS, stroke
+order — before its first quiz, so the first `reviewLog` row is a recall attempt
+on something just seen, not a cold guess.
+
+**Preconditions:** A6 committed (F1 is independent of B–E; touches only the review
+session + settings).
+
+**What "new" means:** a card with **no `scheduler` row** — exactly the `fresh`
+bucket in [`src/srs/buildQueue.ts`](../src/srs/buildQueue.ts). No DB flag is
+needed; "already taught this session" is tracked in memory only.
+
+**Design decisions (already made — do not relitigate):**
+- The teach view is **session-local**, not a scheduling state. No new `reviewLog`
+  source, no FSRS change, no `buildQueue` change.
+- Phase machine in [`src/review/useReviewSession.ts`](../src/review/useReviewSession.ts)
+  gains a `teach` phase: `loading → (teach?) → prompt → reveal → next`. `Phase`
+  type and `ReviewSessionApi` get `'teach'` + a `learn()` advance action
+  (mirrors `commit()`/`submit()` shape).
+- Show `teach` when: `card` has no `scheduler` row **and** `card.id` is not in a
+  `taughtRef = useRef<Set<string>>`. On leaving `teach`, add the id. So a lapse
+  requeue (grade 1) and `undo()` never re-teach the same card.
+- `teach` renders by **reusing the reveal-side pieces** already in
+  [`src/review/ReviewSession.tsx`](../src/review/ReviewSession.tsx): the prompt
+  `<CardHtml>`, the answer `<CardHtml html={card.answerRaw}>`, accepted-answers
+  line, `<StrokeOrder>` (`strokeOrderKanji(card)`), and the same
+  `speak(term)`-on-enter TTS the reveal uses (gated on `settings.speakOnReveal`).
+  Extract the shared answer-panel JSX into a small local component if that's
+  cleaner — surgical, no behaviour change to reveal.
+- Enter / a "Quiz me" button calls `learn()` → `phase: 'prompt'` for the **same
+  card**, resets `shownAtRef.current = Date.now()` so latency timing starts at
+  the quiz, not the teach view.
+- Choice-mode decks get the teach step too (it's mode-agnostic).
+- Setting `teachNewCards: boolean`, default `true`, in the `Settings` singleton.
+  Toggle in [`src/routes/Settings.tsx`](../src/routes/Settings.tsx) next to
+  `speakOnReveal`. When `false`, the `teach` phase is skipped entirely.
+
+**Schema (`src/db/schema.ts`):** `SCHEMA_VERSION` 8 → 9. Add `teachNewCards` to
+`Settings` + `DEFAULT_SETTINGS`. Add `db.version(9).stores({}).upgrade(...)` that
+backfills `s.teachNewCards ??= DEFAULT_SETTINGS.teachNewCards` (copy the D4/E1
+pattern verbatim). In [`src/backup/backup.ts`](../src/backup/backup.ts) add
+`teachNewCards: z.boolean().default(DEFAULT_SETTINGS.teachNewCards)` to
+`settingsSchema`.
+
+**Files to touch:** `src/review/useReviewSession.ts`, `src/review/ReviewSession.tsx`,
+`src/db/schema.ts`, `src/routes/Settings.tsx`, `src/backup/backup.ts`. Colocated
+tests alongside.
+
+**Exit / verify:**
+- `vitest`:
+  - `useReviewSession` — a queue with one new card (no scheduler row) starts in
+    `teach`; `learn()` → `prompt`; answering then `undo()` returns to `prompt`,
+    **not** `teach`; a card that already has a scheduler row starts in `prompt`.
+  - RTL smoke on `ReviewSession` — new-card session shows the answer text in the
+    teach view, Enter reveals the input, timer starts at the quiz.
+  - determinism tests in `src/srs/` still green (F1 doesn't touch them, but run).
+- Manual: import a fresh deck, study — each new card shows its answer once first;
+  due cards from a prior session go straight to the prompt; toggling
+  `teachNewCards` off in Settings removes the step.
+
+**Commit:** `F1: teach step shows new cards before the first quiz`
+
+---
+
+## Phase F2 — Example sentences (Tanaka Corpus)
+
+**Goal:** on the reveal screen (and the F1 teach view if present), show one short
+natural sentence that uses the card's word, with an English translation. Silently
+shows nothing when there's no match or the data isn't downloaded.
+
+**Preconditions:** A6 committed. Reuses D3 furigana rendering if it's present;
+degrades to plain text if not. Independent of F1 (but if F1 landed, also render
+the sentence in the teach view).
+
+**Data source (decided): the Tanaka Corpus `examples.utf`** (Jim Breen / WWWJDIC,
+CC-BY 2.0 FR). It is **already word-indexed**: each example is an `A:` line
+(`日本語文\tEnglish sentence`) followed by a `B:` line listing the dictionary
+headwords in the sentence (`単語(reading){surface}[sense]~`). Parse the `B:` line
+to map **headword → [{ jp, en }]**. No tokenizer needed.
+
+**Mirror the D2 dictionary architecture exactly** — it already solves "large,
+re-downloadable, not in the JS bundle, not in the JSON backup, GitHub assets have
+no CORS so stage same-origin":
+- `scripts/fetch-examples.mjs` — pinned release URL, download to
+  `public/examples/` (gitignore it, like `public/dict/`). Add
+  `"examples:fetch"` to `package.json` scripts and a `run: npm run examples:fetch`
+  step to [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) next
+  to `dict:fetch`. Source: the `examples.utf` (a.k.a. `examples.utf.gz`) file —
+  vendor from a stable mirror (e.g. the `wwwjdic`/`edict` distribution or the
+  Tatoeba-derived Tanaka set); pin the exact URL + date in the script and in a
+  new `src/examples/sources.ts` (copy `src/dict/sources.ts` shape, including
+  `exampleAssetUrl()` using `import.meta.env.BASE_URL`).
+- `src/examples/` — new dir modeled on `src/dict/`:
+  - `db.ts` — separate Dexie DB `learn_lang_examples`, one store
+    `examples: 'headword'` where a row is `{ headword: string, sentences:
+    { jp: string; en: string }[] }` (cap at ~8 per headword, shortest first).
+  - `parse.ts` — `examples.utf` text → `Map<headword, {jp,en}[]>`. Pure, unit-
+    tested against a small committed fixture.
+  - `load.ts` — fetch (injectable `fetcher`, like `dict/load.ts`), decompress if
+    gzipped (`fflate` is already a dep), parse, `bulkPut`, record a `meta` row
+    with version/date/count. Throws a clear "run `npm run examples:fetch` / try
+    when online" error on HTTP failure (copy `dict/load.ts` wording).
+  - `worker.ts` + `index.ts` — Comlink wrapper, `loadExamplesInWorker()` (copy
+    `src/dict/worker.ts` + `index.ts`).
+  - `lookup.ts` — `lookupExample(headword): Promise<{jp,en} | null>` returning
+    the shortest sentence; normalize the headword the same way `src/dict/
+    normalize.ts` does.
+- `src/review/exampleSentence.ts` — `exampleHeadword(card): string | null`.
+  **Prompt side wins over answer**, exactly like
+  [`strokeOrderKanji`](../src/review/strokeOrder.ts) / `speechText`: take the
+  first Japanese run from `card.promptText`, else `card.answerRaw`. Keep it
+  simple — the plain `textContent`, trimmed; if a `漢字[かな]` reading pattern is
+  present use the kanji part.
+- `src/review/ExampleSentence.tsx` — given a headword, `useDict`-style hook that
+  calls `lookupExample`; renders `jp` (through the D3 furigana renderer if
+  available, else plain) + `en` under the accepted-answers line in
+  `ReviewSession.tsx` (and in the F1 teach view). Renders nothing while loading,
+  on no match, or when the dataset isn't present. A one-time "Download example
+  sentences (~N MB)" affordance can piggyback on however D2 prompts for its
+  download — check `src/dict/DictPanel.tsx` / `useDict.ts` and match that
+  pattern; don't invent a new one.
+- Setting `showExamples: boolean`, default `true`, in `Settings` + toggle in
+  `src/routes/Settings.tsx`. `SCHEMA_VERSION` 9 → 10 (or 8 → 9 if F1 hasn't
+  landed — check first); backfill upgrade + `backup.ts` `settingsSchema` entry,
+  same pattern as F1.
+- **Attribution:** a "Example sentences: Tanaka Corpus (CC-BY)" line wherever D2
+  shows its EDRDG/JMdict attribution — find it and match placement.
+
+**Files to touch:** new `scripts/fetch-examples.mjs`, new `src/examples/*`, new
+`src/review/exampleSentence.ts` + `ExampleSentence.tsx`, `src/review/ReviewSession.tsx`,
+`src/db/schema.ts`, `src/routes/Settings.tsx`, `src/backup/backup.ts`,
+`package.json`, `.github/workflows/deploy.yml`. Colocated tests.
+
+**Exit / verify:**
+- `vitest`: `parse.ts` on the fixture returns the expected headword→sentences
+  map incl. multi-headword `B:` lines; `lookup.ts` returns the shortest sentence;
+  `load.ts` with a fake fetcher downloads → parses → is queryable, and throws on
+  HTTP 404; `exampleHeadword` picks the prompt-side word for a fwd card and the
+  answer-side word for a rev card; `<ExampleSentence>` renders nothing on no
+  match / not-downloaded.
+- Manual: `npm run examples:fetch`; study a bundled JP vocab deck (D1) — reveal
+  shows a real sentence containing the word + translation; works offline after
+  first load; toggling `showExamples` off hides it; a non-Japanese deck shows
+  nothing and doesn't error.
+- `npm run build` clean; deployed URL still builds (workflow runs
+  `examples:fetch`).
+
+**Commit:** `F2: Tanaka Corpus example sentences on reveal`
+
+---
+
+# Part G — Learning & reference
+
+A **"Learn" area** for reading and studying material, separate from the review
+loop. Three independent phases. A new top-level route `/learn` is an index page
+that links to whichever of G1–G3 have shipped; each phase adds its own sub-route
+and a card on that index. Add one `<NavLink to="/learn">Learn</NavLink>` to
+[`src/ui/Layout.tsx`](../src/ui/Layout.tsx) in **whichever phase lands first**
+(check if `/learn` already exists before adding).
+
+Routing convention (match the existing lazy pattern in [`src/App.tsx`](../src/App.tsx)):
+`const Learn = lazy(() => import('./routes/Learn').then((m) => ({ default: m.Learn })))`,
+wrapped in the same `<Suspense fallback={…}>` as `Dict`/`Sync`. Sub-routes nest
+under `path="learn"`.
+
+## Phase G1 — Reference charts (kana / radicals / kanji)
+
+**Goal:** browsable, readable reference pages built entirely from data **already
+bundled** — no downloads. Kana grids, the 214-radical table, and a kanji list.
+
+**Preconditions:** D1 (bundled `src/content/jp/*.json`), D4 (`src/review/tts.ts`
+`speak()`), D5 (`src/content/kanjivg` `hasStrokeOrder`/`loadStrokeOrder`,
+`src/review/StrokeOrder.tsx`) committed. Independent of F1/F2.
+
+**Data — reuse what D1 ships, don't duplicate it:**
+- Kana: `src/content/jp/hiragana.json` / `katakana.json` — rows of
+  `{ prompt: 'あ', answer: 'a', tags: ['gojuon' | 'dakuten' | 'yoon' | …] }`.
+  The `tags` already group the rows; render as a **gojūon grid** (consonant ×
+  vowel) with dakuten/handakuten and yōon sections below. If the current tags
+  aren't rich enough to place every kana in a grid cell, extend
+  `src/content/jp/make-kana.mjs` to emit a `row`/`col` (or a `group`) field and
+  regenerate — that script + its JSON output are committed. Keep the change
+  additive (the review decks ignore the extra field).
+- Radicals: `src/content/jp/radicals.json` — 214 rows `{ prompt: glyph,
+  answer: name, tags: ['kangxi', 'kangxi-<n>'] }`. Render as a numbered table
+  (Kangxi number from the `kangxi-<n>` tag, glyph, meaning).
+- Kanji: `src/content/jp/kanji-grade1.json` — `{ prompt: glyph, answer: 'gloss
+  (readings)', tags: ['grade-1', 'kyoiku'] }`. Parse the `answer` into gloss +
+  readings (same `(…)` convention `deriveAcceptedAnswers` uses). Show stroke
+  order via `<StrokeOrder kanji={[glyph]} />` when `hasStrokeOrder(glyph)`.
+
+**UI (`src/routes/learn/`):**
+- `Kana.tsx` — toggle hiragana/katakana; grid; **tap a kana → `speak(kana)`**
+  (guard on a JP voice being available, like the review screen does via
+  `useHasJapaneseVoice`). Show rōmaji under each glyph.
+- `Radicals.tsx` — the 214 table; a text filter box (client-side, over glyph +
+  meaning).
+- `Kanji.tsx` — list/grid of the bundled kanji; click a kanji → a detail panel
+  with gloss, readings, and the stroke-order diagram. Filter box.
+- `Learn.tsx` (the `/learn` index) — cards linking to each of the above.
+- Everything is static rendering of imported JSON — **no Dexie, no worker, no
+  new settings, no schema bump.** Pages lazy-load (the JSON is ~50 kB, already
+  chunked when imported from a lazy route).
+
+**Exit / verify:**
+- `vitest` RTL: `/learn/kana` renders a grid containing `あ`/`ア`; clicking a
+  kana calls a mocked `speak`. `/learn/radicals` renders 214 rows and the filter
+  narrows them. `/learn/kanji` shows a bundled kanji's readings and, for one
+  known to KanjiVG (e.g. 木), a stroke-order `<svg>`.
+- Manual: visit `/learn`, read each page; kana audio works on a device with a JP
+  voice and is silently absent without one; `npm run build` clean.
+
+**Commit:** `G1: kana / radical / kanji reference charts`
+
+## Phase G2 — Deck & word browser
+
+**Goal:** read through **every** card in a deck — not just what's due — with
+search, audio, scheduling status, and a dictionary lookup inline.
+
+**Preconditions:** A6, D2 (`src/dict/` — `lookup.ts`, `useDict.ts`,
+`DictPanel.tsx`) committed.
+
+**Design decisions (already made):**
+- Read-only view. **No writes** to `card`, `reviewLog`, or `scheduler`; no new
+  stores; no schema bump.
+- Route `/learn/browse` (deck picker) → `/learn/browse/:deckId` (card list).
+- Per card show: `promptText` (via `<CardHtml>`), `answerRaw`, `acceptedAnswers`,
+  and a status badge derived from the `scheduler` row — **new** (no row) /
+  **learning** / **review** (with the due date) / **mastered** / **suspended** /
+  **leech** (`lapses >= settings.leechThreshold`). Reuse `State` from `ts-fsrs`
+  as `buildQueue` does.
+- Text filter over prompt + answer text. A status filter (chips: all / new /
+  learning / due / mastered / leech). Sort by prompt, by due date, by lapses.
+- "Speak" button per card (`speak(speechText(card))` — reuse
+  `src/review/tts.ts` + `speechText` if it's exported, else lift the helper).
+- Inline dictionary: a "look up" affordance per card that opens the existing
+  `<DictPanel>` (or its hook `useDict`) seeded with the card's Japanese text —
+  the review screen already does exactly this in `ReviewSession.tsx`; copy that
+  wiring.
+- Pagination or windowing for large decks (a Core2000-style deck is ~2 000
+  cards) — a simple "show 100 more" is enough; don't add a virtualization dep.
+
+**Files (`src/routes/learn/`):** `Browse.tsx` (deck picker), `DeckBrowser.tsx`
+(the list). A small `src/review/cardStatus.ts` pure helper
+(`cardStatus(scheduler, settings): 'new' | 'learning' | …`) with unit tests, so
+the badge logic is testable and reusable.
+
+**Exit / verify:**
+- `vitest`: `cardStatus` matrix (no row → new; `State.Review` + future due →
+  review; `mastered` → mastered; `lapses >= threshold` → leech; `suspended`
+  wins). RTL: `DeckBrowser` with a mocked 3-card deck + schedulers renders three
+  rows with the right badges; the status filter hides non-matching rows; the
+  text filter narrows by prompt.
+- Manual: open a real imported deck in the browser, filter to "leech", look one
+  up in the dictionary, hear its audio; confirm nothing in `reviewLog` /
+  `scheduler` changed (check DevTools before/after).
+
+**Commit:** `G2: read-only deck & word browser`
+
+## Phase G3 — Bundled grammar guide (Yokubi, CC0)
+
+**Goal:** a readable, offline, in-app beginner grammar guide. Vocab-first stays
+the product; this is a **reference reading area**, not SRS content.
+
+**Source (decided): Yokubi** — a modern beginner Japanese grammar guide,
+released **CC0 / public domain** (a rewrite of "Sakubi"). No attribution or
+non-commercial constraint; safe to vendor and adapt. Its source is Markdown.
+Pin the exact commit/release you vendor from in the fetch script and in a
+`SOURCE.md` next to the content.
+
+**Approach — vendor at build time, render from Markdown (mirrors the D2 asset
+staging idea but the content is small enough to commit):**
+- `scripts/fetch-grammar.mjs` — download the Yokubi Markdown chapters from the
+  pinned source, write them to `src/content/grammar/*.md` (**committed**, unlike
+  the dict zips — the whole guide is well under 1 MB of text). Add
+  `"grammar:fetch"` to `package.json`. It does **not** need to run in CI (the
+  `.md` is committed); it's a maintenance script for refreshing the vendored
+  copy. Note that in the script header.
+- Strip/rewrite anything Yokubi-site-specific (nav, HTML embeds) in the fetch
+  script so the committed `.md` is clean prose + headings + tables + furigana
+  ruby. Keep a `manifest.json` (ordered chapter list: slug, title, file).
+- Rendering: add `react-markdown` + `remark-gfm` (tables) as deps — or, if you
+  want zero new deps, a tiny Markdown subset renderer is acceptable given the
+  content is known and static. Prefer `react-markdown` (well-scoped, widely
+  used) unless bundle size is a real concern; note the decision in the commit.
+- Render Japanese with the **D3 furigana renderer** if D3 has shipped (reuse
+  `src/review/furigana.ts`); else plain.
+- `speechSynthesis` "read this sentence" on example sentences is **out of scope
+  for G3** — keep it to text.
+
+**UI (`src/routes/learn/`):**
+- `Grammar.tsx` — chapter list from `manifest.json` (`/learn/grammar`).
+- `GrammarChapter.tsx` — `/learn/grammar/:slug`, renders the chapter Markdown,
+  prev/next links. Remember last-read chapter in `localStorage` (per the artifact
+  guidance pattern — try/catch, fine if empty). **No Dexie, no schema bump.**
+- A CC0 / "adapted from Yokubi" note in the guide's index page (not legally
+  required for CC0, but honest).
+
+**Exit / verify:**
+- `vitest` RTL: `/learn/grammar` lists chapters from a small fixture
+  `manifest.json`; `/learn/grammar/:slug` renders a fixture chapter's heading and
+  a table; an unknown slug redirects to the index.
+- Manual: `npm run grammar:fetch`; read several chapters offline; furigana shows
+  when D3 is present; `npm run build` clean; the committed `.md` size is
+  reasonable (< ~1 MB total — flag in the commit if larger).
+
+**Commit:** `G3: bundled Yokubi grammar guide (CC0)`
 
 ---
 

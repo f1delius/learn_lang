@@ -353,6 +353,8 @@ export function Settings() {
 
       <Pronunciation speakOnReveal={settings.speakOnReveal} />
 
+      <NewCards teachNewCards={settings.teachNewCards} />
+
       <AppUpdates />
 
       <StoragePersistence />
@@ -449,6 +451,31 @@ function Pronunciation({ speakOnReveal }: { speakOnReveal: boolean }) {
       <p className="mt-2 text-sm text-[var(--text-dim)]">
         Japanese voice: {hasVoice ? 'detected' : 'none installed'}
       </p>
+    </div>
+  )
+}
+
+function NewCards({ teachNewCards }: { teachNewCards: boolean }) {
+  return (
+    <div>
+      <h2 className="font-medium">New cards</h2>
+      <p className="mt-1 text-sm text-[var(--text-dim)]">
+        Show each brand-new card once — its answer, reading, and stroke order —
+        before the first quiz, so the first review is recall rather than a cold
+        guess.
+      </p>
+      <label className="mt-2 flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={teachNewCards}
+          onChange={(e) =>
+            void db.settings.update('singleton', {
+              teachNewCards: e.target.checked,
+            })
+          }
+        />
+        Teach new cards before quizzing
+      </label>
     </div>
   )
 }

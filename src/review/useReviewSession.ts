@@ -11,7 +11,7 @@ import {
 import { buildChoices } from './buildChoices'
 import { requeue } from './requeue'
 
-export type Phase = 'loading' | 'empty' | 'prompt' | 'reveal' | 'done'
+export type Phase = 'loading' | 'empty' | 'teach' | 'prompt' | 'reveal' | 'done'
 
 export interface Reveal {
   answerText: string
@@ -61,13 +61,19 @@ export interface ReviewSessionApi {
   submit: (answerText: string) => void
   setOverride: (grade: Grade) => void
   commit: () => void
+  /** leave the `teach` view and quiz the same card */
+  learn: () => void
   undo: () => void
   end: () => void
 }
 
 /**
- * The `prompt → reveal → next` review state machine for one deck. Builds the
- * queue once on mount ({@link buildQueue}), grades each answer by speed
+ * The `(teach?) → prompt → reveal → next` review state machine for one deck.
+ * A brand-new card (no `scheduler` row) is shown once in the `teach` phase
+ * before its first quiz when `settings.teachNewCards` is on (F1); `learn()`
+ * advances to `prompt`. "Already taught this session" is tracked in memory, so a
+ * lapse requeue or `undo()` never re-teaches. Builds the queue once on mount
+ * ({@link buildQueue}), grades each answer by speed
  * ({@link deriveGrade}), writes it through {@link recordReview}, and requeues
  * lapses within the session. One level of undo, matching {@link undoLastReview}.
  *
@@ -91,12 +97,26 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
   const [choices, setChoices] = useState<string[] | null>(null)
 
   const shownAtRef = useRef(0)
+  const teachRef = useRef(true)
+  const taughtRef = useRef<Set<string>>(new Set())
   const speedRef = useRef({ speedFastMs: 2500, speedSlowMs: 9000 })
   const modeRef = useRef<AnswerMode>('type')
   const strictRef = useRef(false)
   const answerPoolRef = useRef<string[]>([])
   const snapshotRef = useRef<Snapshot | null>(null)
   const busyRef = useRef(false)
+
+  /**
+   * `'teach'` when `c` is a new card (no `scheduler` row) that the teach step
+   * is on for and hasn't been taught yet this session, else `'prompt'`.
+   */
+  const startPhaseFor = useCallback(
+    async (c: Card | undefined): Promise<'teach' | 'prompt'> => {
+      if (!c || !teachRef.current || taughtRef.current.has(c.id)) return 'prompt'
+      return (await db.scheduler.get(c.id)) ? 'prompt' : 'teach'
+    },
+    [],
+  )
 
   /** Fresh shuffled options for `c`, or null outside choice mode. */
   const choicesFor = useCallback(
@@ -120,6 +140,7 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
       strictRef.current = deck?.strictMatch ?? false
       setAnswerMode(mode)
       if (settings) {
+        teachRef.current = settings.teachNewCards
         speedRef.current =
           mode === 'choice'
             ? {
@@ -141,17 +162,19 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
         ? await buildCramQueue(deckId)
         : await buildQueue(deckId, Date.now())
       if (cancelled) return
+      const startPhase = await startPhaseFor(q[0])
+      if (cancelled) return
       const now = Date.now()
       shownAtRef.current = now
       setStartedAt(now)
       setQueue(q)
       setChoices(choicesFor(q[0]))
-      setPhase(q.length === 0 ? 'empty' : 'prompt')
+      setPhase(q.length === 0 ? 'empty' : startPhase)
     })()
     return () => {
       cancelled = true
     }
-  }, [deckId, cram, choicesFor])
+  }, [deckId, cram, choicesFor, startPhaseFor])
 
   const card = queue[index]
 
@@ -216,6 +239,10 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
       }
       const nextQueue = grade === 1 ? requeue(queue, index, card) : queue
       const nextIndex = index + 1
+      const nextPhase =
+        nextIndex >= nextQueue.length
+          ? 'done'
+          : await startPhaseFor(nextQueue[nextIndex])
       setStats(nextStats)
       setQueue(nextQueue)
       setIndex(nextIndex)
@@ -224,10 +251,28 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
       setOverrideGrade(null)
       setCanUndo(true)
       shownAtRef.current = Date.now()
-      setPhase(nextIndex >= nextQueue.length ? 'done' : 'prompt')
+      setPhase(nextPhase)
       busyRef.current = false
     })()
-  }, [phase, card, reveal, overrideGrade, queue, index, stats, cram, choicesFor])
+  }, [
+    phase,
+    card,
+    reveal,
+    overrideGrade,
+    queue,
+    index,
+    stats,
+    cram,
+    choicesFor,
+    startPhaseFor,
+  ])
+
+  const learn = useCallback(() => {
+    if (phase !== 'teach' || !card || busyRef.current) return
+    taughtRef.current.add(card.id)
+    shownAtRef.current = Date.now()
+    setPhase('prompt')
+  }, [phase, card])
 
   const undo = useCallback(() => {
     const snap = snapshotRef.current
@@ -268,6 +313,7 @@ export function useReviewSession(deckId: string, cram = false): ReviewSessionApi
     submit,
     setOverride: setOverrideGrade,
     commit,
+    learn,
     undo,
     end,
   }

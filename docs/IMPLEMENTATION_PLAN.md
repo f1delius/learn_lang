@@ -33,7 +33,7 @@ it is doing, then work only within that phase's scope.
 | D5 | KanjiVG stroke-order diagrams | ✅ done |
 | E1 | FSRS parameter self-optimization | ✅ done (needs a cross-origin-isolated page — see Phase E1 note) |
 | E2 | Full Anki template rendering + audio | ⬜ not started |
-| F1 | Teach step for new cards | ⬜ not started |
+| F1 | Teach step for new cards | ✅ done |
 | F2 | Example sentences (Tanaka Corpus) | ⬜ not started |
 | G1 | Reference charts (kana / radicals / kanji) | ⬜ not started |
 | G2 | Deck & word browser | ⬜ not started |

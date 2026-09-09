@@ -62,10 +62,12 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
   const term = card ? speechText(card) : null
   const canSpeak = hasJaVoice && term !== null
 
-  // Kanji on the revealed card that have a vendored stroke-order diagram (D5).
+  // Kanji shown on the card that have a vendored stroke-order diagram (D5) —
+  // on the reveal screen and the F1 teach view.
+  const showAnswerSide = phase === 'reveal' || phase === 'teach'
   const strokeKanji = useMemo(
-    () => (phase === 'reveal' && card ? strokeOrderKanji(card) : []),
-    [phase, card],
+    () => (showAnswerSide && card ? strokeOrderKanji(card) : []),
+    [showAnswerSide, card],
   )
 
   // Gojūon note when the prompt is a single kana.
@@ -81,13 +83,15 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
     return () => clearInterval(id)
   }, [phase])
 
-  // speak the term when a card is revealed; stop it when moving on or leaving
+  // speak the term when a card is revealed or shown in the teach view; stop it
+  // when moving on or leaving
   useEffect(() => {
-    if (phase === 'reveal' && speakOnReveal && term) speak(term)
+    if (showAnswerSide && speakOnReveal && term) speak(term)
     return stopSpeaking
-  }, [phase, s.position, speakOnReveal, term])
+  }, [showAnswerSide, s.position, speakOnReveal, term])
 
-  // keyboard: Esc ends; in reveal, 1–4 override and Enter continues
+  // keyboard: Esc ends; in teach, Enter quizzes; in reveal, 1–4 override and
+  // Enter continues; R replays the term whenever the answer side is showing
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // let the dictionary search box keep its own keys (Esc clears it, etc.)
@@ -97,22 +101,31 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
         s.end()
         return
       }
-      if (phase !== 'reveal') return
       if (el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA') return
+      if ((e.key === 'r' || e.key === 'R') && term && showAnswerSide) {
+        e.preventDefault()
+        speak(term)
+        return
+      }
+      if (phase === 'teach') {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          s.learn()
+        }
+        return
+      }
+      if (phase !== 'reveal') return
       if (e.key === 'Enter') {
         e.preventDefault()
         s.commit()
       } else if (e.key >= '1' && e.key <= '4') {
         e.preventDefault()
         s.setOverride(Number(e.key) as Grade)
-      } else if ((e.key === 'r' || e.key === 'R') && term) {
-        e.preventDefault()
-        speak(term)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phase, s, term])
+  }, [phase, s, term, showAnswerSide])
 
   if (phase === 'loading') {
     return <p className="text-[var(--text-dim)]">Building your queue…</p>
@@ -181,6 +194,49 @@ export function ReviewSession({ deckId, deckName, cram = false, onRestart }: Pro
           deckId={deckId}
           className="mt-10 text-center text-3xl leading-snug"
         />
+      )}
+
+      {phase === 'teach' && card && (
+        <div className="mt-8">
+          <p className="text-sm font-medium text-[var(--text-dim)]">
+            New card — study it, then quiz yourself
+          </p>
+
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={() => term && speak(term)}
+              className="mt-3 rounded-md border border-[var(--border)] px-3 py-1.5 text-sm"
+            >
+              🔊 Replay{' '}
+              <span className="text-xs text-[var(--text-dim)]">R</span>
+            </button>
+          )}
+
+          <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-[var(--text-dim)]">Answer</dt>
+            <dd>
+              <CardHtml html={card.answerRaw} deckId={deckId} />
+            </dd>
+            {card.acceptedAnswers.length > 1 && (
+              <>
+                <dt className="text-[var(--text-dim)]">Also accepted</dt>
+                <dd>{card.acceptedAnswers.join(', ')}</dd>
+              </>
+            )}
+          </dl>
+
+          {strokeKanji.length > 0 && <StrokeOrder kanji={strokeKanji} />}
+
+          <button
+            type="button"
+            autoFocus
+            onClick={s.learn}
+            className="mt-5 rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--accent-contrast)]"
+          >
+            Quiz me <span className="text-xs opacity-70">Enter</span>
+          </button>
+        </div>
       )}
 
       {phase === 'prompt' &&

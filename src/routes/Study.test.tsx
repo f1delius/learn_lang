@@ -51,16 +51,22 @@ function renderStudy(entry = '/study/d1') {
 }
 
 beforeEach(async () => {
-  await db.transaction('rw', [db.deck, db.card, db.reviewLog, db.scheduler], async () => {
-    await Promise.all([
-      db.deck.clear(),
-      db.card.clear(),
-      db.reviewLog.clear(),
-      db.scheduler.clear(),
-    ])
-    await db.deck.add(deckRow)
-    await db.card.bulkAdd(cards)
-  })
+  await db.transaction(
+    'rw',
+    [db.deck, db.card, db.reviewLog, db.scheduler, db.settings],
+    async () => {
+      await Promise.all([
+        db.deck.clear(),
+        db.card.clear(),
+        db.reviewLog.clear(),
+        db.scheduler.clear(),
+      ])
+      await db.deck.add(deckRow)
+      await db.card.bulkAdd(cards)
+      // these tests exercise grading / requeue / media, not the F1 teach step
+      await db.settings.update('singleton', { teachNewCards: false })
+    },
+  )
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -141,6 +147,7 @@ describe('Study — review loop', () => {
       await db.settings.put({
         id: 'singleton',
         ...DEFAULT_SETTINGS,
+        teachNewCards: false,
         speedFastMsChoice: 0,
         speedSlowMsChoice: 0,
       })

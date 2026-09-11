@@ -37,7 +37,7 @@ it is doing, then work only within that phase's scope.
 | F2 | Example sentences (Tanaka Corpus) | ✅ done |
 | G1 | Reference charts (kana / radicals / kanji) | ✅ done |
 | G2 | Deck & word browser | ✅ done |
-| G3 | Bundled grammar guide (Yokubi, CC0) | ⬜ not started |
+| G3 | Bundled grammar guide (Yokubi, CC BY 4.0) | ✅ done |
 
 Each phase ticks its own row and commits.
 
@@ -234,7 +234,7 @@ meta        { id: 'singleton', deviceId, schemaVersion }
 |---|---|---|
 | G1 | Reference charts — kana / radicals / kanji | D1, D4 (TTS), D5 (stroke order) |
 | G2 | Deck & word browser | A6, D2 (dictionary) |
-| G3 | Bundled grammar guide (Yokubi, CC0) | A1 (routing/shell only) |
+| G3 | Bundled grammar guide (Yokubi, CC BY 4.0) | A1 (routing/shell only) |
 
 ---
 
@@ -943,7 +943,7 @@ the badge logic is testable and reusable.
 
 **Commit:** `G2: read-only deck & word browser`
 
-## Phase G3 — Bundled grammar guide (Yokubi, CC0)
+## Phase G3 — Bundled grammar guide (Yokubi, CC BY 4.0)
 
 **Goal:** a readable, offline, in-app beginner grammar guide. Vocab-first stays
 the product; this is a **reference reading area**, not SRS content.
@@ -990,7 +990,37 @@ staging idea but the content is small enough to commit):**
   when D3 is present; `npm run build` clean; the committed `.md` size is
   reasonable (< ~1 MB total — flag in the commit if larger).
 
-**Commit:** `G3: bundled Yokubi grammar guide (CC0)`
+**Commit:** `G3: bundled Yokubi grammar guide (CC BY 4.0)`
+
+> **Built (2026-09-11) — license correction + implementation notes.**
+> - **Yokubi is CC BY 4.0, not CC0** — this plan's premise was wrong (checked
+>   directly: [github.com/Morgawr/yokubi](https://github.com/Morgawr/yokubi)'s
+>   `LICENSE`/`Credits.md`). CC BY still permits vendoring and modifying, even
+>   commercially, but *requires* attribution — so the guide index's "adapted
+>   from Yokubi" note is a required credit line (name, license link), not the
+>   optional honesty gesture the plan described. See
+>   `src/content/grammar/SOURCE.md` for the full attribution and pinned commit
+>   (`b1c0938…`, 75 chapters, ~350 KB).
+> - Furigana: Yokubi's `{f|漢字|かな}` macro is used only **4 times** in the
+>   whole guide, so `scripts/fetch-grammar.mjs` converts it straight to literal
+>   `<ruby>漢字<rt>かな</rt></ruby>` HTML once, at vendor time, rather than
+>   re-running the DOM-based `applyFurigana()` from `src/review/furigana.ts` at
+>   render time (that function expects a full HTML string + `CardHtml`'s
+>   per-render sanitization model, which doesn't fit a `react-markdown` tree).
+>   Rendering reuses the same `<ruby>`/`<rt>` convention D3 established; a
+>   `rehype-raw` pass (needed anyway — the guide uses raw `<b>`, `<pre>`,
+>   `<div class="warning">` etc. throughout, ~2,000 tags across the corpus)
+>   renders it.
+> - `manifest.json` is generated from Yokubi's own `SUMMARY.md` table of
+>   contents (parsed by the fetch script), not hand-written — re-running
+>   `npm run grammar:fetch` picks up upstream additions automatically. Tests
+>   run against the real vendored manifest/chapters (matching the G1/G2
+>   convention already in this repo) rather than a small fixture.
+> - The two YouTube `<iframe>` embeds and one site-logo image reference are
+>   stripped at vendor time (offline-first, no site chrome); internal
+>   cross-lesson links are rewritten to `/learn/grammar/<slug>` app routes.
+
+
 
 ---
 

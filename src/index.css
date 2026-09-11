@@ -79,3 +79,50 @@ body {
   font-size: 0.5em;
   color: var(--text-dim);
 }
+
+/* Grammar guide chapters (G3) — react-markdown output. */
+.grammar-content :where(h1, h2, h3, h4) {
+  font-weight: 600;
+  margin-top: 1.75em;
+  margin-bottom: 0.5em;
+}
+.grammar-content h1 { font-size: 1.4em; }
+.grammar-content h2 { font-size: 1.2em; }
+.grammar-content :where(h3, h4) { font-size: 1.05em; }
+.grammar-content :where(p, ul, ol) {
+  margin-top: 0.9em;
+  margin-bottom: 0.9em;
+  line-height: 1.7;
+}
+.grammar-content :where(ul, ol) { padding-left: 1.5em; }
+.grammar-content li { margin: 0.3em 0; }
+.grammar-content a { color: var(--accent); text-decoration: underline; }
+.grammar-content pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  background: var(--bg-elev);
+  border-radius: 0.5rem;
+  padding: 0.75em 1em;
+  margin: 1em 0;
+  line-height: 1.6;
+}
+.grammar-content table {
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+.grammar-content :where(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.8em;
+  text-align: left;
+}
+.grammar-content div.warning {
+  border-left: 3px solid var(--accent);
+  background: var(--bg-elev);
+  padding: 0.75em 1em;
+  margin: 1em 0;
+  border-radius: 0.25rem;
+}
+.grammar-content rt {
+  font-size: 0.55em;
+  color: var(--text-dim);
+}

@@ -21,6 +21,11 @@ const PAGES = [
     title: 'Browse a deck',
     desc: 'Read through every card in a deck with search, audio and lookup.',
   },
+  {
+    to: '/learn/grammar',
+    title: 'Grammar guide',
+    desc: 'A bundled beginner-to-intermediate grammar course (Yokubi, CC BY).',
+  },
 ]
 
 /** `/learn` — index of the reading and reference area, separate from review. */

@@ -46,6 +46,14 @@ const LearnDeckBrowser = lazy(() =>
     default: m.DeckBrowser,
   })),
 )
+const LearnGrammar = lazy(() =>
+  import('./routes/learn/Grammar').then((m) => ({ default: m.Grammar })),
+)
+const LearnGrammarChapter = lazy(() =>
+  import('./routes/learn/GrammarChapter').then((m) => ({
+    default: m.GrammarChapter,
+  })),
+)
 
 export default function App() {
   return (
@@ -87,6 +95,8 @@ export default function App() {
               <Route path="kanji" element={<LearnKanji />} />
               <Route path="browse" element={<LearnBrowse />} />
               <Route path="browse/:deckId" element={<LearnDeckBrowser />} />
+              <Route path="grammar" element={<LearnGrammar />} />
+              <Route path="grammar/:slug" element={<LearnGrammarChapter />} />
             </Route>
             <Route path="stats" element={<StatsPage />} />
             <Route

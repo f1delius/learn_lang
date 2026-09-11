@@ -1,0 +1,380 @@
+{
+  "sourceCommit": "b1c0938b0bda58e20c6ccd21288b46711b438239",
+  "chapters": [
+    {
+      "slug": "introduction",
+      "title": "Introduction",
+      "group": null
+    },
+    {
+      "slug": "before-you-begin",
+      "title": "Before you begin",
+      "group": null
+    },
+    {
+      "slug": "preamble",
+      "title": "Preamble",
+      "group": null
+    },
+    {
+      "slug": "section1-part1",
+      "title": "Part 1: Getting Started",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson0",
+      "title": "Lesson 0: The anatomy of Japanese sentences",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson1",
+      "title": "Lesson 1: State of being with だ and です",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson2",
+      "title": "Lesson 2: Nouns, pronouns",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson3",
+      "title": "Lesson 3: Particles and grammatical case",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson4",
+      "title": "Lesson 4: Verbs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson5",
+      "title": "Lesson 5: Possession and attributes with の",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson6",
+      "title": "Lesson 6: Particles に, へ, and から",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson7",
+      "title": "Lesson 7: Negated verbs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson8",
+      "title": "Lesson 8: い adjectives",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson9",
+      "title": "Lesson 9: Past verbs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson10",
+      "title": "Lesson 10: The て form",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson11",
+      "title": "Lesson 11: The て form as auxiliary and giving verbs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson12",
+      "title": "Lesson 12: Soft requests with てください and the imperative form",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson13",
+      "title": "Lesson 13: The で particle, では and じゃ",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson14",
+      "title": "Lesson 14: Getting detailed with relative clauses",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson15",
+      "title": "Lesson 15: な adjectives",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson16",
+      "title": "Lesson 16: Irregular and する verbs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson17",
+      "title": "Lesson 17: Basic politeness and ます form",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part1-lesson18",
+      "title": "Lesson 18: Existence with いる and ある plus である",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2",
+      "title": "Part 2: Getting Going",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson19",
+      "title": "Lesson 19: Questions with か",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson20",
+      "title": "Lesson 20: Questions with の and explanatory のだ",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson21",
+      "title": "Lesson 21: Getting more with も and と",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson22",
+      "title": "Lesson 22: Enduring actions and state with ている and てある",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson23",
+      "title": "Lesson 23: Demonstratives with こそあど words",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson24",
+      "title": "Lesson 24: Passive form and transitive pairs",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson25",
+      "title": "Lesson 25: Potential form and できる",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson26",
+      "title": "Lesson 26: Expressing volition and desire with たい and ほしい",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson27",
+      "title": "Lesson 27: Saying \"if\" and \"when\" with the four conditionals",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section1-part2-lesson28",
+      "title": "Lesson 28: Verbs Review",
+      "group": "ABSOLUTE BEGINNER"
+    },
+    {
+      "slug": "section2-section2",
+      "title": "Section 2: Introduction",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3",
+      "title": "Part 3: Growing Our Sentences",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson29",
+      "title": "Lesson 29: Sentence ending particles with ね, な, よ, ぞ, ぜ, わ",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson30",
+      "title": "Lesson 30: Quotes with と, って, and という",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson31",
+      "title": "Lesson 31: Adverbs",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson32",
+      "title": "Lesson 32: Asking kindly with なさい and prohibition with な",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson33",
+      "title": "Lesson 33: Question words: なに, だれ, どれ, いつ, etc",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson34",
+      "title": "Lesson 34: か, も, and でも as question word modifiers",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson35",
+      "title": "Lesson 35: Generic nouns and nominalization with 事, 物, ところ, and の",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson36",
+      "title": "Lesson 36: Making lists with や, とか, など, と, か, and に",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson37",
+      "title": "Lesson 37: Adversatives with が, けど, しかし, and ても/でも",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson38",
+      "title": "Lesson 38: Concurrence with ながら, あいだ, うちに, and つつ",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson39",
+      "title": "Lesson 39: Reasoning with から そして ので で",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson40",
+      "title": "Lesson 40: Comparing things with より and の方が",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson41",
+      "title": "Lesson 41: Counting things",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson42",
+      "title": "Lesson 42: Linking conjunctions のに, ように, ために, せいで, and おかげで",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson43",
+      "title": "Lesson 43: Likeness and hearsay with みたい, らしい, ぽい, and そう",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part3-lesson44",
+      "title": "Lesson 44: Wrongness with だめ, いけない, ならない, and how to say \"must\"",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4",
+      "title": "Part 4: Adding Spices and \"The Rest\"",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson45",
+      "title": "Lesson 45: Listing and repeating actions with 〜たり〜たり and ては",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson46",
+      "title": "Lesson 46: \"Just\" with だけ, のみ, ばかり, and しか",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson47",
+      "title": "Lesson 47: Still, already, and yet with もう, まだ, and また",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson48",
+      "title": "Lesson 48: Permission with いい and negative invitations with ませんか",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson49",
+      "title": "Lesson 49: The many uses of とする",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson50",
+      "title": "Lesson 50: Trying stuff with てみる",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson51",
+      "title": "Lesson 51: Thinking and feeling with と思う and と考える",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson52",
+      "title": "Lesson 52: More questions with っけ, かな, かい, だい, じゃない, and じゃん",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson53",
+      "title": "Lesson 53: The causative form",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson54",
+      "title": "Lesson 54: Making and becoming with なる and する",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson55",
+      "title": "Lesson 55: Reflexes with 自分",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson56",
+      "title": "Lesson 56: More negatives with なくて, ないで, ず and ずに",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson57",
+      "title": "Lesson 57: Auxiliaries of regret and peace of mind with てしまう and ておく",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson58",
+      "title": "Lesson 58: Directionality with ていく and てくる",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson59",
+      "title": "Lesson 59: The colloquial usages of だって",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson60",
+      "title": "Lesson 60: Expectation with わけ, はず, べき, ものだ, and かもしれない",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson61",
+      "title": "Lesson 61: Approximately with ころ and くらい, and limits with まで, ほど, すぎる",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson62",
+      "title": "Lesson 62: Time references with 後, 前, 先, and 時",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "section2-part4-lesson63",
+      "title": "Lesson 63: A bit more: Some extra particles and auxiliaries",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "closing-words",
+      "title": "Closing Words",
+      "group": "ABSOLUTE TERRITORY"
+    },
+    {
+      "slug": "faq",
+      "title": "Frequently Asked Questions",
+      "group": null
+    },
+    {
+      "slug": "credits",
+      "title": "Credits",
+      "group": null
+    }
+  ]
+}

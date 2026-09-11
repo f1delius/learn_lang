@@ -16,6 +16,11 @@ const PAGES = [
     title: 'Kanji (Grade 1)',
     desc: 'The 80 first-grade kyōiku kanji with readings and stroke order.',
   },
+  {
+    to: '/learn/browse',
+    title: 'Browse a deck',
+    desc: 'Read through every card in a deck with search, audio and lookup.',
+  },
 ]
 
 /** `/learn` — index of the reading and reference area, separate from review. */

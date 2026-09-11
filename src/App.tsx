@@ -38,6 +38,14 @@ const LearnRadicals = lazy(() =>
 const LearnKanji = lazy(() =>
   import('./routes/learn/Kanji').then((m) => ({ default: m.Kanji })),
 )
+const LearnBrowse = lazy(() =>
+  import('./routes/learn/Browse').then((m) => ({ default: m.Browse })),
+)
+const LearnDeckBrowser = lazy(() =>
+  import('./routes/learn/DeckBrowser').then((m) => ({
+    default: m.DeckBrowser,
+  })),
+)
 
 export default function App() {
   return (
@@ -77,6 +85,8 @@ export default function App() {
               <Route path="kana" element={<LearnKana />} />
               <Route path="radicals" element={<LearnRadicals />} />
               <Route path="kanji" element={<LearnKanji />} />
+              <Route path="browse" element={<LearnBrowse />} />
+              <Route path="browse/:deckId" element={<LearnDeckBrowser />} />
             </Route>
             <Route path="stats" element={<StatsPage />} />
             <Route

@@ -36,7 +36,7 @@ it is doing, then work only within that phase's scope.
 | F1 | Teach step for new cards | ✅ done |
 | F2 | Example sentences (Tanaka Corpus) | ✅ done |
 | G1 | Reference charts (kana / radicals / kanji) | ✅ done |
-| G2 | Deck & word browser | ⬜ not started |
+| G2 | Deck & word browser | ✅ done |
 | G3 | Bundled grammar guide (Yokubi, CC0) | ⬜ not started |
 
 Each phase ticks its own row and commits.
